@@ -43,7 +43,7 @@
 			// 0 = off (for production use)
 			// 1 = client messages
 			// 2 = client and server messages
-			$this->SMTPDebug = 2;
+			$this->SMTPDebug = $options["SMTPDebug"] ?? 0;
 
 			$this->Host = $options["host"];
 			$this->SMTPAuth = $options["SMTPAuth"];

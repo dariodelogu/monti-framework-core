@@ -82,16 +82,20 @@
 	 *
 	 * @param      string  $source  The source path
 	 * @param      string  $dest    The destination path
+	 *
+	 * @throws     \RuntimeException  If a directory or a file can't be written
 	 */
 	function recursive_copy(string $source, string $dest) {
 		if(is_dir($source)) {
-			@mkdir($dest, recursive: true);
+			if(!is_dir($dest) && !@mkdir($dest, recursive: true) && !is_dir($dest)) {
+				throw new \RuntimeException('Unable to create the directory "' . $dest . '"');
+			}
 			foreach(content_of($source) as $p) {
 				recursive_copy($source . "/" . $p, $dest . "/" . $p);
 			}
 		}
-		else {
-			@copy($source, $dest);
+		else if(!@copy($source, $dest)) {
+			throw new \RuntimeException('Unable to copy "' . $source . '" to "' . $dest . '"');
 		}
 	}
 
