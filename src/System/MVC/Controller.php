@@ -3,6 +3,15 @@ namespace App\System\MVC;
 
 class Controller {
 
+    private ?\App\System\ResourceCopier $resource_copier = null;
+
+    /**
+     * Sets the copier used by copyResources(), to decide how it copies and to read what it has done.
+     */
+    public function setResourceCopier(\App\System\ResourceCopier $resource_copier): void {
+        $this->resource_copier = $resource_copier;
+    }
+
     /**
      * Loads the module routes if the routes.php file exists in the module directory.
      *
@@ -37,6 +46,7 @@ class Controller {
 
     /**
      * Copies resources from the module to the destination.
+     * Files already present in the project are not overwritten, see \App\System\ResourceCopier.
      *
      * @param string $namespace The namespace identifying the destination sub-paths.
      * @param array  $options {
@@ -66,103 +76,54 @@ class Controller {
             'additional' => [],
         ], $options);
 
-        $this->copyDirs($namespace, $options);
-        $this->copyConfigs($options);
-        $this->copyAdditional($namespace, $options);
+        $resource_copier = $this->resource_copier ?? new \App\System\ResourceCopier();
+
+        foreach($this->mapResources($namespace, $options) as $key => $paths) {
+            if(!empty($options['only']) && !in_array($key, $options['only'], strict: true)) {
+                continue;
+            }
+
+            foreach($paths as $source => $destination) {
+                $resource_copier->copy($key, $source, $destination);
+            }
+        }
     }
 
     /**
-     * Returns true if $key should be processed, based on the $only filter.
-     *
-     * @param  string   $key
-     * @param  string[] $only
-     * @return bool
-     */
-    private function isIncluded(string $key, array $only): bool
-    {
-        return empty($only) || in_array($key, $only, strict: true);
-    }
-
-    /**
-     * Copies mapped directories (views, locales, src) to their destinations.
+     * Maps the resources of the module to their destinations in the project.
+     * Destinations of $options['additional'] are relative to the namespace views directory.
      *
      * @param  string $namespace
      * @param  array  $options
-     * @return void
+     * @return array  copyResources() key => [source => destination]
      */
-    private function copyDirs(string $namespace, array $options): void
+    private function mapResources(string $namespace, array $options): array
     {
-        $map = [
-            'views' => root_path("src/views/$namespace"),
-            'locales' => root_path("locales/$namespace"),
-            'src' => public_path('src'),
+        $source = $options['source'];
+        $views_path = root_path("src/views/$namespace");
+
+        $configs = [];
+        foreach(glob("$source/config/*.php") ?: [] as $file) {
+            $configs[$file] = root_path('config/' . basename($file));
+        }
+
+        $additional = [];
+        foreach($options['additional'] as $from => $relative_destination) {
+            $additional[$from] = "$views_path/$relative_destination";
+        }
+
+        return [
+            'views' => [
+                "$source/views" => $views_path,
+            ],
+            'locales' => [
+                "$source/locales" => root_path("locales/$namespace"),
+            ],
+            'src' => [
+                "$source/src" => public_path('src'),
+            ],
+            'config' => $configs,
+            'additional' => $additional,
         ];
-
-        foreach($map as $key => $dest) {
-            if(!$this->isIncluded($key, $options['only'])) {
-                continue;
-            }
-
-            $from = $options['source'] . DIRECTORY_SEPARATOR . $key;
-
-            if(!is_dir($from)) {
-                continue;
-            }
-
-            recursive_copy($from, $dest);
-        }
-    }
-
-    /**
-     * Copies the config files of the module (config folder of the source) to the project config folder,
-     * without overwriting the existing ones.
-     *
-     * @param  array  $options
-     * @return void
-     */
-    private function copyConfigs(array $options): void
-    {
-        if(!$this->isIncluded('config', $options['only'])) {
-            return;
-        }
-
-        $from = $options['source'] . DIRECTORY_SEPARATOR . 'config';
-
-        foreach(glob($from . DIRECTORY_SEPARATOR . '*.php') ?: [] as $file) {
-            $dest = root_path('config/' . basename($file));
-
-            if(file_exists($dest)) {
-                continue;
-            }
-
-            copy($file, $dest);
-        }
-    }
-
-    /**
-     * Copies additional files or directories defined in $options['additional'].
-     * Destinations are relative to the namespace views directory.
-     *
-     * @param  string $namespace
-     * @param  array  $options
-     * @return void
-     */
-    private function copyAdditional(string $namespace, array $options): void
-    {
-        if(!$this->isIncluded('additional', $options['only'])) {
-            return;
-        }
-
-        $base = root_path("src/views/$namespace");
-
-        foreach($options['additional'] as $from => $relDest) {
-            if(!file_exists($from)) {
-                continue;
-            }
-
-            $dest = $base . DIRECTORY_SEPARATOR . $relDest;
-
-            is_dir($from) ? recursive_copy($from, $dest) : copy($from, $dest);
-        }
     }
 }
