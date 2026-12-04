@@ -55,11 +55,10 @@
 			if($options["isSMTP"]) {
 				$this->IsSMTP();
 			}
-			try {
+			if(isset($options["SMTPOptions"]["ssl"])) {
 				$this->SMTPOptions = [
 					"ssl" => $options["SMTPOptions"]["ssl"]
 				];
 			}
-			catch(\Throwable) {}
 		}
 	}
