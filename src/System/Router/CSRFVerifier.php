@@ -83,7 +83,9 @@
         public function validateRequest(\Laminas\Diactoros\ServerRequest $request): bool {
             $params = $request->getServerParams();
             $uri = $params['REQUEST_URI'];
-            if($this->isException($uri)) {
+            //exceptions don't include the language prefix
+            $uri_without_language = \App\System\Translation\Language::getPathWithoutLanguage($uri);
+            if($this->isException($uri) || $this->isException($uri_without_language)) {
                 return true;
             }
 

@@ -43,6 +43,11 @@
 		private array $params = [];
 
 		/**
+		 * @var bool $has_language Whether the URL can take the language prefix.
+		 */
+		private bool $has_language = true;
+
+		/**
 		 * Constructor for the Route class.
 		 *
 		 * @param array $methods The HTTP methods supported by the route.
@@ -82,6 +87,35 @@
 		public function name(string $name): self {
 			$this->name = $name;
 			return $this;
+		}
+
+		/**
+		 * Excludes the route from the language prefix.
+		 *
+		 * @return self
+		 */
+		public function withoutLanguage(): self {
+			$this->has_language = false;
+			return $this;
+		}
+
+		/**
+		 * Whether neither the route nor its groups exclude the language prefix.
+		 *
+		 * @return bool
+		 */
+		public function usesLanguage(): bool {
+			if(!$this->has_language) {
+				return false;
+			}
+			$group = $this->group;
+			while($group) {
+				if(!$group->usesLanguage()) {
+					return false;
+				}
+				$group = $group->getParent();
+			}
+			return true;
 		}
 
 		/**
@@ -236,6 +270,49 @@
 				$path .= '?' . http_build_query($extraParams);
 			}
 
+			if($this->usesLanguage()) {
+				$path = \App\System\Translation\Language::localizePath($path);
+			}
+
 			return $path;
+		}
+
+		/**
+		 * URL of the route in another language, with the same name and params.
+		 * Route paths can be translated, so the routes are registered again in a temporary Router.
+		 *
+		 * @param string $language The language code.
+		 * @return string|null The URL, null if the route doesn't exist in that language.
+		 */
+		public function toUrlUsingLang(string $language): ?string {
+			if($language === \Language::get()) {
+				return $this->toUrl();
+			}
+
+			$original_router = Router::$instance;
+			$original_language = \Language::get();
+
+			Router::$instance = new Router();
+			\Language::set($language, true);
+
+			include(\App\System\Project::mainRoutesPath());
+			$project_routes = \App\System\Project::projectRoutesPath();
+			if(file_exists($project_routes)) {
+				include $project_routes;
+			}
+			foreach(\App\System\Project::get()->getModules() as $fqcn) {
+				(new $fqcn())->load_routes();
+			}
+
+			$url = null;
+			try {
+				$url = Router::$instance->urlFor($this->name, $this->params);
+			}
+			catch(\Exception) {}
+
+			Router::$instance = $original_router;
+			\Language::set($original_language, true);
+
+			return $url;
 		}
 	}

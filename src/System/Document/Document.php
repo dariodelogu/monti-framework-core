@@ -110,29 +110,16 @@
 		}
 
 		/**
-		 * Generates and outputs the robots.txt file.
-		 * Terminates script execution.
-		 *
-		 * @return void
+		 * Outputs the robots.txt. Modules and project change its rules listening to "robots.onGenerate".
 		 */
 		public function robots() {
-			$text = 
-			"	User-agent: *
-				Disallow: /admin
-				Disallow: /src
-				Allow: /robots.txt
-
-				Sitemap: " . Domain::getOrigin() . "/sitemap.xml
-			";
-
-			$path = root_path("src/seo/robots.php");
-			if(file_exists($path)) {
-				header("Content-type: text/plain");
-				$text = trim(str_replace("\t", "", include($path)));
-			}
+			$robots = new \App\Classes\Robots\Robots();
+			$robots->allow("/robots.txt", false);
+			\App\System\Events\Manager::getEvent("robots.onGenerate")->dispatch($robots);
+			$robots->addLine("Sitemap: " . Domain::getOrigin() . url("sitemap.show"));
 
 			header("Content-type: text/plain");
-			echo str_replace("\t", "", $text);
+			echo $robots->render();
 			exit();
 		}
 
@@ -171,7 +158,7 @@
 			$manifest["display"] = "fullscreen";
 			$manifest["start_url"] = Domain::getOrigin();
 			if(!empty($project->description)) {
-				$manifest["description"] = $project->description;
+				$manifest["description"] = __($project->description);
 			}
 			header("Content-type: application/manifest+json");
 			echo json_encode($manifest);
@@ -244,7 +231,7 @@
 				return $this;
 			}
 			foreach(\Project::get()->getLanguages() as $lang) {
-				$path = router()->urlForLanguage($lang, $route);
+				$path = $route->toUrlUsingLang($lang);
 				if($path === null) {
 					continue;
 				}

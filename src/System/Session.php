@@ -138,6 +138,7 @@
 			}
 			if(is_null($last) || ($last["url"] != $route->toUrl())) {
 				$history[] = [
+					"name" => $route->getName(),
 					"params" => $route->getParams(),
 					"url" => $route->toUrl()
 				];

@@ -10,6 +10,7 @@
 	use Psr\Http\Message\ServerRequestInterface;
 	use Psr\Http\Message\ResponseInterface;
 	use Psr\Http\Server\RequestHandlerInterface;
+	use App\System\Translation\Language;
 
 	class Router implements RequestHandlerInterface {
 		/**
@@ -302,6 +303,14 @@
 			$path = rtrim($path, '/');
 			$path = empty($path) ? '/' : $path;
 
+			//routes don't include the language prefix
+			$request_language = null;
+			if(Language::urlPrefixEnabled()) {
+				$split_path = Language::splitPath($path);
+				$request_language = $split_path["language"];
+				$path = $split_path["path"];
+			}
+
 			$dispatcher_result = $this->matchRoute($method, $path);
 
 			if($dispatcher_result["status"] === 404) {
@@ -311,6 +320,9 @@
 			abort_if($dispatcher_result["status"] === 405, 405);
 
 			$route = $dispatcher_result["route"];
+			if(Language::urlPrefixEnabled()) {
+				$this->checkLanguagePrefix($route, $method, $path, $request_language);
+			}
 			$route->setParams($dispatcher_result["params"]);
 			if($route->getGroup()) {
 				$route->getGroup()->parseRoutes();
@@ -361,6 +373,51 @@
 		}
 
 		/**
+		 * Applies the language prefix rules to the matched route.
+		 * Only GET and HEAD are redirected, to not lose the method and the body of the others.
+		 *
+		 * localized route    GET /it/admin       executed
+		 * localized route    GET /admin          302 to /{language}/admin, query string kept
+		 * localized route    POST /contact       executed
+		 * withoutLanguage()  GET /robots.txt     executed
+		 * withoutLanguage()  GET /it/robots.txt  404
+		 *
+		 * @param Route $route The matched route.
+		 * @param string $method The request method.
+		 * @param string $path The path without language.
+		 * @param string|null $request_language The language prefix of the request.
+		 */
+		private function checkLanguagePrefix(Route $route, string $method, string $path, ?string $request_language) {
+			if(!$route->usesLanguage()) {
+				abort_if($request_language !== null, 404, "Route not found");
+				return;
+			}
+			if($request_language !== null || !in_array(strtoupper($method), ["GET", "HEAD"])) {
+				return;
+			}
+			$query = \App\System\Http\ServerRequest::get()->getUri()->getQuery();
+			$url = Language::localizePath($path) . ($query !== "" ? "?" . $query : "");
+			//302 because the language depends on the visitor. send() exits, so flashed data are kept
+			(new \App\System\Http\RedirectResponse($url))->send();
+		}
+
+		/**
+		 * Find a route by its name.
+		 *
+		 * @param string $name The name of the route.
+		 * @return Route|null A copy of the route, null if not found.
+		 */
+		public function findByName(string $name): ?Route {
+			$all_routes = array_merge($this->routes, ...array_map(fn($g) => $g->getRoutes(), $this->groups));
+			foreach($all_routes as $route) {
+				if($route->getName() === $name) {
+					return clone $route;
+				}
+			}
+			return null;
+		}
+
+		/**
 		 * Generate a URL for a named route.
 		 *
 		 * @param string $name The name of the route.
@@ -369,57 +426,11 @@
 		 * @throws \Exception If the route is not found.
 		 */
 		public function urlFor(string $name, array $params = []): string {
-			$allRoutes = array_merge($this->routes, ...array_map(fn($g) => $g->getRoutes(), $this->groups));
-			foreach($allRoutes as $route) {
-				if($route->getName() === $name) {
-					$r = clone $route;
-					$r->setParams($params);
-					return $r->toUrl();
-				}
+			$route = $this->findByName($name);
+			if(!$route) {
+				throw new \Exception("Route '$name' not found");
 			}
-			throw new \Exception("Route '$name' not found");
-		}
-
-		/**
-		 * Generate the URL a route would have in another language.
-		 *
-		 * Routes are registered only for the language active at boot (route paths are built with translated slugs via __()), so the route table for any other language simply doesn't exist in the current request.
-		 * To get it, route registration is replayed into a throwaway Router while that language is temporarily active, and the singleton is swapped back afterwards.
-		 * Reverse routing (urlFor()) never touches the FastRoute dispatcher, so this never affects how the current request is (or was) dispatched.
-		 *
-		 * @param string $lang The target language.
-		 * @param Route $route The route to translate (its name and bound params are reused as-is).
-		 * @return string|null The generated URL, or null if the route doesn't exist in that language.
-		 */
-		public function urlForLanguage(string $lang, Route $route): ?string {
-			if($lang === \Language::get()) {
-				return $route->toUrl();
-			}
-
-			$original_router = self::$instance;
-			$original_lang = \Language::get();
-
-			self::$instance = new Router();
-			\Language::set($lang, true);
-
-			include(\App\System\Project::mainRoutesPath());
-			$project_routes = \App\System\Project::projectRoutesPath();
-			if(file_exists($project_routes)) {
-				include $project_routes;
-			}
-			foreach(\App\System\Project::get()->getModules() as $fqcn) {
-				(new $fqcn())->load_routes();
-			}
-
-			$url = null;
-			try {
-				$url = self::$instance->urlFor($route->getName(), $route->getParams());
-			}
-			catch(\Exception) {}
-
-			self::$instance = $original_router;
-			\Language::set($original_lang, true);
-
-			return $url;
+			$route->setParams($params);
+			return $route->toUrl();
 		}
 	}

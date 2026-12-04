@@ -28,6 +28,11 @@
         private ?string $namespace = null;
 
         /**
+         * @var bool $has_language Whether the URLs can take the language prefix.
+         */
+        private bool $has_language = true;
+
+        /**
          * Constructor for the RouteGroup class.
          *
          * @param string $prefix The prefix for the route group.
@@ -210,6 +215,25 @@
 		 */
 		public function getMiddlewares() {
 			return $this->middlewares;
+		}
+
+		/**
+		 * Excludes the group and its subgroups from the language prefix.
+		 *
+		 * @return self
+		 */
+		public function withoutLanguage(): self {
+			$this->has_language = false;
+			return $this;
+		}
+
+		/**
+		 * Whether the group itself doesn't exclude the language prefix.
+		 *
+		 * @return bool
+		 */
+		public function usesLanguage(): bool {
+			return $this->has_language;
 		}
 
         /**

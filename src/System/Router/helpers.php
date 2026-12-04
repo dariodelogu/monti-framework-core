@@ -12,6 +12,17 @@
     }
 
     /**
+     * Adds the language prefix to a path, if enabled.
+     *
+     * @param string $path The path without language.
+     * @param string|null $language The language code, the active one by default.
+     * @return string
+     */
+    function localize_path(string $path, ?string $language = null): string {
+        return \App\System\Translation\Language::localizePath($path, $language);
+    }
+
+    /**
      * Get the singleton instance of the Router.
      *
      * @return \App\System\Router\Router The singleton instance of the Router.
