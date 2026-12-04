@@ -48,6 +48,11 @@
 		private bool $has_language = true;
 
 		/**
+		 * @var string $registration_language The language active when the route was registered, the one of its translated path.
+		 */
+		private string $registration_language;
+
+		/**
 		 * Constructor for the Route class.
 		 *
 		 * @param array $methods The HTTP methods supported by the route.
@@ -58,6 +63,7 @@
 			$this->methods = $methods;
 			$this->path = $path;
 			$this->handler = $handler;
+			$this->registration_language = \App\System\Translation\Language::get();
 		}
 
 		/**
@@ -237,10 +243,11 @@
 		/**
 		 * Generate the URL for the route.
 		 *
+		 * @param string|null $language The language code of the prefix, the active one by default.
 		 * @return string The generated URL.
 		 * @throws \RuntimeException If a required parameter is missing.
 		 */
-		public function toUrl() {
+		public function toUrl(?string $language = null) {
 			$usedParams = [];
 			$path = $this->getPath();
 			$params = $this->getParams();
@@ -271,7 +278,7 @@
 			}
 
 			if($this->usesLanguage()) {
-				$path = \App\System\Translation\Language::localizePath($path);
+				$path = \App\System\Translation\Language::localizePath($path, $language);
 			}
 
 			return $path;
@@ -282,36 +289,46 @@
 		 * Route paths can be translated, so the routes are registered again in a temporary Router.
 		 *
 		 * @param string $language The language code.
-		 * @return string|null The URL, null if the route doesn't exist in that language.
+		 * @return string|null The URL, null if the route doesn't exist in that language or has no name.
 		 */
 		public function toUrlUsingLang(string $language): ?string {
-			if($language === \Language::get()) {
-				return $this->toUrl();
+			//the path is already in the requested language
+			if($language === $this->registration_language) {
+				return $this->toUrl($language);
+			}
+
+			//without a name the translated route can't be found
+			if($this->name === null) {
+				return null;
 			}
 
 			$original_router = Router::$instance;
 			$original_language = \Language::get();
-
-			Router::$instance = new Router();
-			\Language::set($language, true);
-
-			include(\App\System\Project::mainRoutesPath());
-			$project_routes = \App\System\Project::projectRoutesPath();
-			if(file_exists($project_routes)) {
-				include $project_routes;
-			}
-			foreach(\App\System\Project::get()->getModules() as $fqcn) {
-				(new $fqcn())->load_routes();
-			}
-
 			$url = null;
-			try {
-				$url = Router::$instance->urlFor($this->name, $this->params);
-			}
-			catch(\Exception) {}
 
-			Router::$instance = $original_router;
-			\Language::set($original_language, true);
+			try {
+				Router::$instance = new Router();
+				\Language::set($language, true);
+
+				include(\App\System\Project::mainRoutesPath());
+				$project_routes = \App\System\Project::projectRoutesPath();
+				if(file_exists($project_routes)) {
+					include $project_routes;
+				}
+				foreach(\App\System\Project::get()->getModules() as $fqcn) {
+					(new $fqcn())->load_routes();
+				}
+
+				try {
+					$url = Router::$instance->urlFor($this->name, $this->params);
+				}
+				catch(\Exception) {}
+			}
+			finally {
+				//restored also if the registration of the routes fails
+				Router::$instance = $original_router;
+				\Language::set($original_language, true);
+			}
 
 			return $url;
 		}
