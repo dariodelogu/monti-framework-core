@@ -199,6 +199,40 @@
 			\App\System\Session::delete("inputs");
 		}
 
+		/**
+		 * Initializes the installed modules, calling init() on their providers listed in cache/providers.php.
+		 *
+		 * A module declares its providers in its composer.json:
+		 * ```json
+		 * "extra": {
+		 *     "monti-framework": {
+		 *         "providers": [
+		 *             "App\\Modules\\Admin\\Bootstrap"
+		 *         ]
+		 *     }
+		 * }
+		 * ```
+		 *
+		 * The project generates cache/providers.php with this script in its composer.json:
+		 * ```json
+		 * "scripts": {
+		 *     "post-autoload-dump": [
+		 *         "App\\System\\Composer\\DiscoveryScript::postAutoloadDump"
+		 *     ]
+		 * }
+		 * ```
+		 *
+		 * Example of provider:
+		 * ```php
+		 * namespace App\Modules\Admin;
+		 *
+		 * class Bootstrap {
+		 *     public function init() {
+		 *         ...
+		 *     }
+		 * }
+		 * ```
+		 */
 		public static function initPackages() {
 			$cachePath = root_path('cache/providers.php');
 

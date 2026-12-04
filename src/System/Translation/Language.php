@@ -54,12 +54,12 @@
 		}
 
 		/**
-		 * Whether the URL prefix is enabled (app.languages.url_prefix).
+		 * Whether the URLs have the language prefix: only with more than one available language.
 		 *
 		 * @return     bool
 		 */
 		public static function urlPrefixEnabled(): bool {
-			return (bool)config("app.languages.url_prefix", false);
+			return count(\Project::get()->getLanguages()) > 1;
 		}
 
 		/**

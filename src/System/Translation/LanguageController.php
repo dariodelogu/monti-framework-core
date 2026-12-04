@@ -14,10 +14,11 @@
 		 */
 		public function change(string $language) {
 			abort_if(!Project::get()->hasLanguage($language), 404);
-			$previous_page = Session::get_history(-1);
-			$url = $previous_page
-				? $this->translateUrl($previous_page, $language)
-				: Language::localizePath("/", $language);
+			//without history, the home
+			$previous_page = Session::get_history(-1) ?? [
+				"url" => "/"
+			];
+			$url = $this->translateUrl($previous_page, $language);
 			Language::set($language, true);
 			Language::setLanguageCookie($language);
 			return redirect($url);
