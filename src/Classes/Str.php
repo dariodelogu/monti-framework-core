@@ -89,7 +89,15 @@
 		 * @return     string
 		 */
 		public static function rand_letters_string($length = 10): string {
-			return preg_replace("/[0-9]+/", "", self::rand_str($length));
+			$letters = array_merge(
+				range("a", "z"),
+				range("A", "Z")
+			);
+			$result = "";
+			for($position = 0; $position < $length; $position++) {
+				$result .= $letters[array_rand($letters)];
+			}
+			return $result;
 		}
 
 		/**
