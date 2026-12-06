@@ -188,11 +188,72 @@
 	 * @return     string  Minified CSS
 	 */
 	function minify_css(string $css) : string {
+		$original_css = $css;
+		$protected_tokens = [];
+		$newline = '(?:\r\n|[\r\n\f])';
+		$double_quoted_string = '"(?:\\\\(?:\r\n|.)|[^"\\\\\r\n\f])*"';
+		$single_quoted_string = '\'(?:\\\\(?:\r\n|.)|[^\'\\\\\r\n\f])*\'';
+		//A string with a raw newline is a "bad string" for browsers: it ends at the newline, which must be kept
+		$bad_double_quoted_string = '"(?:\\\\(?:\r\n|.)|[^"\\\\\r\n\f])*(?:' . $newline . '|\z)';
+		$bad_single_quoted_string = '\'(?:\\\\(?:\r\n|.)|[^\'\\\\\r\n\f])*(?:' . $newline . '|\z)';
+		$any_string = $double_quoted_string . '|' . $single_quoted_string;
+		//Custom properties whose value contains braces are kept untouched, their value is visible from JS
+		$custom_property_with_braces = '(?<![\w-])--[\w-]+\s*:(?=[^;{}]*\{)(?:' . $any_string . '|[^;{}"\']++|(?<braces>\{(?:' . $any_string . '|[^{}"\']++|(?&braces))*\}))*';
+		$pattern = '/'
+			. '(?:\/\*.*?(?:\*\/|\z))+'
+			. '|' . $custom_property_with_braces
+			. '|' . $double_quoted_string
+			. '|' . $single_quoted_string
+			. '|' . $bad_double_quoted_string
+			. '|' . $bad_single_quoted_string
+			. '|url\([^)]*\)'
+			. '|\\\\(?:\r\n|.)'
+			. '/si';
+		//Removes comments and replaces strings, url(), escaped characters and braces custom properties with placeholders
+		$css = preg_replace_callback(
+			$pattern,
+			function(array $match) use (&$protected_tokens, $original_css) {
+				$token = $match[0][0];
+				if(str_starts_with($token, "/*")) {
+					$offset = $match[0][1];
+					$char_before = $offset > 0 ? $original_css[$offset - 1] : "";
+					$char_after = $original_css[$offset + strlen($token)] ?? "";
+					$has_whitespace_around = ctype_space($char_before) || ctype_space($char_after);
+					$has_delimiter_around = in_array($char_before, ["", "{", "}", ";", ",", ":", "(", ")", "[", "]"], true) || in_array($char_after, ["", "{", "}", ";", ",", ":", "(", ")", "[", "]"], true);
+					if($has_whitespace_around) {
+						return " ";
+					}
+					if($has_delimiter_around) {
+						return "";
+					}
+					//"1px/**/2px" and "a/**/b" are made of two separate tokens, joining them would change the meaning
+					return "/**/";
+				}
+				$protected_tokens[] = $token;
+				return "\0" . (count($protected_tokens) - 1) . "\0";
+			},
+			$css,
+			-1,
+			$replacements_count,
+			PREG_OFFSET_CAPTURE
+		);
+		if($css === null) {
+			//The regex engine gave up (e.g. backtracking limit): better not minified than broken
+			return $original_css;
+		}
 		$css = preg_replace('/\s+/', ' ', $css);
-		$css = preg_replace('/\/\*.*?\*\//', '', $css);
-		$css = preg_replace('/\s*([:;{}])\s*/', '$1', $css);
-		$css = str_replace(';}', '}', $css);
-		return $css;
+		$css = preg_replace('/\s*([;{}])\s*/', '$1', $css);
+		//Space after ":" is removed only in declarations and media features, never in selectors ("a : hover" is invalid)
+		$css = preg_replace('/:\s+(?=[^{};]*[;}]|[^{};()]*\))/', ':', $css);
+		$css = preg_replace('/;+}/', '}', $css);
+		$css = preg_replace_callback(
+			'/\0(\d+)\0/',
+			function(array $match) use ($protected_tokens) {
+				return $protected_tokens[(int) $match[1]];
+			},
+			$css
+		);
+		return trim($css);
 	}
 
 	/**

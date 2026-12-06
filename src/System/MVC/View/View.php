@@ -295,7 +295,8 @@
 				}
 				$content = $style->nodeValue;
 				$options["minify"] = isset($options["minify"]) && is_bool($options["minify"]) ? $options["minify"] : false;
-				if($options["minify"]) {
+				//Never minify while testing
+				if($options["minify"] && !env_var("TESTING", false)) {
 					$content = minify_css($content);
 				}
 				\Document::get()->appendStyle($content, $attributes, $tag_options);
