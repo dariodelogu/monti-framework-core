@@ -7,7 +7,34 @@
 		 */
 		public static function start() {
 			if(session_status() === PHP_SESSION_NONE) {
+				//the options can't change once the headers are gone
+				if(!headers_sent()) {
+					self::protectCookie();
+				}
 				session_start();
+			}
+		}
+
+		/**
+		 * The session cookie is not readable by scripts, not sent by the requests of other sites and, on HTTPS, never sent in clear.
+		 */
+		private static function protectCookie(): void {
+			$is_https = !empty($_SERVER["HTTPS"]) || ($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "") === "https";
+			$options = session_get_cookie_params();
+			$options["httponly"] = true;
+			$options["samesite"] = "Lax";
+			$options["secure"] = $options["secure"] || $is_https;
+			session_set_cookie_params($options);
+		}
+
+		/**
+		 * Gives the session a new id, keeping its data. Call it when the privileges change, like at the login:
+		 * who knew the previous id can't use the session.
+		 */
+		public static function regenerateId(): void {
+			self::start();
+			if(!headers_sent()) {
+				session_regenerate_id(true);
 			}
 		}
 

@@ -126,7 +126,20 @@
 			$log->pushHandler(new \Monolog\Handler\StreamHandler(root_path('logs/app.log'), \Monolog\Level::Warning));
 
 			$whoops = new \Whoops\Run;
-			$whoops->pushHandler(PHP_SAPI === 'cli' ? new \Whoops\Handler\PlainTextHandler : new \Whoops\Handler\PrettyPageHandler);
+			if(PHP_SAPI === 'cli') {
+				$whoops->pushHandler(new \Whoops\Handler\PlainTextHandler);
+			}
+			else if($env["TESTING"] == true) {
+				$whoops->pushHandler(new \Whoops\Handler\PrettyPageHandler);
+			}
+			else {
+				//visitors must not see code, queries or session data: the details go only to the log
+				ini_set('display_errors', 0);
+				$whoops->pushHandler(new \Whoops\Handler\CallbackHandler(function() {
+					echo "500 - Internal Server Error";
+					return \Whoops\Handler\Handler::QUIT;
+				}));
+			}
 			$whoops->pushHandler(new \Whoops\Handler\CallbackHandler(function ($exception, $inspector, $run) use ($log) {
 				$log->error($exception->getMessage(), [
 					'file' => $exception->getFile(),
