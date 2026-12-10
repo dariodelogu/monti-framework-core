@@ -136,7 +136,13 @@
 				//visitors must not see code, queries or session data: the details go only to the log
 				ini_set('display_errors', 0);
 				$whoops->pushHandler(new \Whoops\Handler\CallbackHandler(function() {
-					echo "500 - Internal Server Error";
+					//error page of the site; plain text if the page itself can't be shown
+					try {
+						abort(500);
+					}
+					catch(\Throwable $error) {
+						echo "500 - Internal Server Error";
+					}
 					return \Whoops\Handler\Handler::QUIT;
 				}));
 			}

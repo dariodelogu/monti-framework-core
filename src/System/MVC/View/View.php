@@ -113,9 +113,7 @@
 		/**
 		 * Initialize all source paths from configuration.
 		 *
-		 * Loads view paths from the configuration and registers them for each section.
-		 * 
-		 * @see config("views.paths")
+		 * Loads the view paths of `config("views.paths.main")` and registers them.
 		 */
 		public static function initSourcePaths() {
 			foreach(config("views.paths.main") as $path) {

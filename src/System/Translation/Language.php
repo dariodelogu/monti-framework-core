@@ -148,9 +148,11 @@
 		}
 
 		/**
-		 * Language prefix of the referring page, if on this site.
+		 * Path and query of the referring page, if on this site.
+		 *
+		 * @return     string|null
 		 */
-		public static function getFromReferer(): ?string {
+		public static function getRefererUrl(): ?string {
 			$referer = parse_url($_SERVER["HTTP_REFERER"] ?? "");
 			if(empty($referer["host"])) {
 				return null;
@@ -159,7 +161,23 @@
 			if($referer_host !== ($_SERVER["HTTP_HOST"] ?? "")) {
 				return null;
 			}
-			return self::getFromUrl($referer["path"] ?? "/");
+			//a single initial slash: a path like //example.com would redirect to another site
+			$path = "/" . ltrim($referer["path"] ?? "/", "/\\");
+			$query = isset($referer["query"]) ? "?" . $referer["query"] : "";
+			return $path . $query;
+		}
+
+		/**
+		 * Language prefix of the referring page, if on this site.
+		 *
+		 * @return     string|null
+		 */
+		public static function getFromReferer(): ?string {
+			$referer_url = self::getRefererUrl();
+			if($referer_url === null) {
+				return null;
+			}
+			return self::getFromUrl($referer_url);
 		}
 
 		/**
