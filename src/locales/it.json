@@ -1,0 +1,13 @@
+{
+    "Hello :subject!": "Ciao :subject!",
+    "You are developer! But this framework is mine!": "Sei uno sviluppatore! Ma questo framework è mio!",
+    "Bad request": "Richiesta non valida",
+    "Access denied": "Accesso negato",
+    "Not found": "Pagina non trovata",
+    "Method not allowed": "Metodo non consentito",
+    "I'm a teapot": "Sono una teiera",
+    "Server error": "Errore del server",
+    "Carica": "Carica",
+    "Chiudi": "Chiudi",
+    "Conferma": "Conferma"
+}

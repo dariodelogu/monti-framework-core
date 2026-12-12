@@ -11,14 +11,15 @@
 		public static $translations = [];
 
 		/**
-		 * Initializes the translations by loading locale files from modules.
+		 * Initializes the translations by loading locale files from modules, then from the project:
+		 * the last one loaded wins, so the project can change what a module says.
 		 */
 		public static function init() {
 			self::$translations = [];
-			self::find_translations(root_path("locales"));
 			foreach(\App\System\Project::get()->getModules() as $module) {
 				self::find_translations((new $module)->getDir() . "/locales");
 			}
+			self::find_translations(root_path("locales"));
 		}
 
 		/**
