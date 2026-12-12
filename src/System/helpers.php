@@ -331,6 +331,7 @@
 			404 => __("Not found"),
 			405 => __("Method not allowed"),
 			418 => __("I'm a teapot"),
+			422 => __("Unprocessable content"),
 			500 => __("Server error"),
 		];
 		$data = [
