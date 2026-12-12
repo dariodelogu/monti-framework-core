@@ -246,6 +246,7 @@
 
 		/**
 		 * Adds a CSS style to the document.
+		 * The first style added with an id wins: child views are compiled before their parents, so they can replace a parent style by reusing its id.
 		 *
 		 * @param string $content    CSS content to be added.
 		 * @param array  $attributes Associative array of style tag attributes.
@@ -255,6 +256,9 @@
 		 */
 		public function appendStyle(string $content, array $attributes = [], array $options = []) {
 			$id = $options["id"] ?? sha1(microtime());
+			if(isset($this->styles[$id])) {
+				return $this;
+			}
 			$style = new Tag("style");
 			$style->attributes = $attributes;
 			$style->content = $content;
