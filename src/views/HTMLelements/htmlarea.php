@@ -73,8 +73,9 @@
 
 <textarea <?=generate_html_attributes($attributes ?? [])?>></textarea>
 
+<?= view("HTMLelements/jquery") ?>
+
 <?php $this->start_script() ?>
-	<script type="text/javascript" src="//code.jquery.com/jquery-3.6.0.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.js"></script>
 	<script>
 		var editorsInstances = {};

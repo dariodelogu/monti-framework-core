@@ -331,7 +331,8 @@
 			libxml_use_internal_errors(true);
 			//Evita che il testo libero venga inserito in un tag p
 			$dom->loadHTML('<v-parsing>' . $content . '</v-parsing>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
-			$options["parsing_progressive"] = $this->script_progressive ??= round(microtime(true) * 1000);
+			//a priority given by the view wins, the higher the earlier the block is printed
+			$options["parsing_progressive"] ??= $this->script_progressive ??= round(microtime(true) * 1000);
 			foreach($dom->getElementsByTagName("script") as $index => $script) {
 				$attributes = dom_element_attributes($script);
 				$id = ($options["id"] ?? \App\Classes\Str::rand_letters_string()) . "-" . $index;
