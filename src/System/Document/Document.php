@@ -153,8 +153,8 @@
 			}
 			$manifest["name"] = $project->name;
 			$manifest["short_name"] = $project->name;
-			$manifest["theme_color"] = config("app.colors.theme", "");
-			$manifest["background_color"] = config("app.colors.theme", "");
+			$manifest["theme_color"] = config("app.theme_color", "");
+			$manifest["background_color"] = config("app.theme_color", "");
 			$manifest["display"] = "fullscreen";
 			$manifest["start_url"] = Domain::getOrigin();
 			if(!empty($project->description)) {

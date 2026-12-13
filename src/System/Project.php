@@ -280,10 +280,13 @@
 		/**
 		 * Get the available languages for the project.
 		 *
-		 * @return array The list of available languages.
+		 * @return array The codes of the available languages.
 		 */
 		public function getLanguages() {
-			return config("app.languages.available", ["en"]);
+			//declared as code => locale
+			return array_keys(config("app.languages.available", [
+				"en" => "en_US"
+			]));
 		}
 
 		/**
@@ -299,10 +302,13 @@
 		/**
 		 * Get the default language for the project.
 		 *
-		 * @return string The default language.
+		 * @return string The code of the default language.
 		 */
 		public function getDefaultLanguage() {
-			return config("app.languages.default", "en");
+			//declared as code => locale
+			return array_key_first(config("app.languages.default", [
+				"en" => "en_US"
+			]));
 		}
 
 		/**

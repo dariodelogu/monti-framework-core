@@ -30,8 +30,8 @@
 		 */
 		public static function get() {
 			if(empty(self::$active_language)) {
-				$languages = config("app.languages.available", ["en"]);
-				$default = config("app.languages.default", "en");
+				$languages = \Project::get()->getLanguages();
+				$default = \Project::get()->getDefaultLanguage();
 				if(!in_array($default, $languages)) {
 					throw new \Exception("The default language '" . $default . "' is not in app.languages.available");
 				}
@@ -51,6 +51,13 @@
 				}
 			}
 			return self::$active_language;
+		}
+
+		/** Locale declared for the language in app.languages.available, used by Open Graph. */
+		public static function getLocale(string $language): string {
+			return config("app.languages.available", [
+				"en" => "en_US"
+			])[$language] ?? $language;
 		}
 
 		/**
