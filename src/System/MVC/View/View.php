@@ -50,6 +50,8 @@
 		 * @var int
 		 */
 		public static int $parsing_progressive = 0;
+		//shared by the script blocks of the view, so they are printed in the order they are written
+		private ?float $script_progressive = null;
 
 		/**
 		 * List of available source paths for views.
@@ -329,7 +331,7 @@
 			libxml_use_internal_errors(true);
 			//Evita che il testo libero venga inserito in un tag p
 			$dom->loadHTML('<v-parsing>' . $content . '</v-parsing>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
-			$options["parsing_progressive"] = round(microtime(true) * 1000);
+			$options["parsing_progressive"] = $this->script_progressive ??= round(microtime(true) * 1000);
 			foreach($dom->getElementsByTagName("script") as $index => $script) {
 				$attributes = dom_element_attributes($script);
 				$id = ($options["id"] ?? \App\Classes\Str::rand_letters_string()) . "-" . $index;
