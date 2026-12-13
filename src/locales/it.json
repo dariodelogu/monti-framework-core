@@ -10,5 +10,11 @@
     "Server error": "Errore del server",
     "Carica": "Carica",
     "Chiudi": "Chiudi",
-    "Conferma": "Conferma"
+    "Conferma": "Conferma",
+    "Rows per page:": "Righe per pagina:",
+    "Search": "Cerca",
+    "Rows from :from to :to of :of": "Righe da :from a :to di :of",
+    "Previous page": "Pagina precedente",
+    "Next page": "Pagina successiva",
+    "Loading...": "Caricamento..."
 }

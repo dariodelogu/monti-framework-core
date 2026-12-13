@@ -1,5 +1,11 @@
 {
     "Carica": "Upload",
     "Chiudi": "Close",
-    "Conferma": "Confirm"
+    "Conferma": "Confirm",
+    "Rows per page:": "Rows per page:",
+    "Search": "Search",
+    "Rows from :from to :to of :of": "Rows from :from to :to of :of",
+    "Previous page": "Previous page",
+    "Next page": "Next page",
+    "Loading...": "Loading..."
 }

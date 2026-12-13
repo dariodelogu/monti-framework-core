@@ -6,7 +6,7 @@
 	router()->get("/llms.txt", [\App\System\Document\Document::class, "llms"])->name("llms")->withoutLanguage();
 	router()->get("/site.webmanifest", [\App\System\Document\Document::class, "webmanifest"])->name("webmanifest")->withoutLanguage();
 
-	router()->get("/monti/src/{path:.*}", [\App\System\Http\AssetController::class, "show"])
+	router()->get("/monti/src/{path:.*}", [\App\System\Http\AssetsController::class, "show"])
 		->name("monti.src")
 		->withoutLanguage();
 

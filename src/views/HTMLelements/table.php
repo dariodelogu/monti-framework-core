@@ -14,15 +14,27 @@
 		$options["fromRemote"] = true;
 	}
 	$options["name"] = $var_name;
+	$options["translations"] = $options["translations"] ?? [
+		"loading" => __("Loading..."),
+		"topControls" => [
+			"rowsPerPage" => __("Rows per page:"),
+			"search" => __("Search")
+		],
+		"bottomControls" => [
+			"info" => __("Rows from :from to :to of :of"),
+			"previousPage" => __("Previous page"),
+			"nextPage" => __("Next page")
+		]
+	];
 ?>
 <?php if($advanced): ?>
 	<?php $this->start_style() ?>
-		<link rel="stylesheet" type="text/css" href="<?= \App\System\Http\AssetController::getUrl("evoTable/evo-table.css") ?>">
+		<link rel="stylesheet" type="text/css" href="<?= \App\System\Http\AssetsController::getUrl("montiTable/monti-table.css") ?>">
 	<?php $this->stop_style() ?>
 <?php endif; ?>
 
 <div class="<?=$responsive ? 'table-responsive' : ''?>">
-	<table class="table<?=$striped ? ' table-striped ' : ''?>table-hover <?=$class?>" id="<?=$id?>">
+	<table class="table <?=$striped ? "table-striped" : ""?> table-hover <?=$class?>" id="<?=$id?>">
 		<?php if(!empty($columns)): ?>
 			<thead>
 				<tr>
@@ -58,12 +70,12 @@
 
 <?php if($advanced): ?>
 	<?php $this->start_script(); ?>
-		<script type="text/javascript" src="<?= \App\System\Http\AssetController::getUrl("evoTable/EvoTable.js") ?>"></script>
+		<script type="text/javascript" src="<?= \App\System\Http\AssetsController::getUrl("montiTable/MontiTable.js") ?>"></script>
 	<?php $this->stop_script(["id" => "datatable"]); ?>
 	<?php $this->start_script(); ?>
 		<script>
 			document.addEventListener("DOMContentLoaded", function() {
-				<?=$var_name?> = new EvoTable(document.getElementById("<?=$id?>"), <?=json_encode($options)?>);
+				<?=$var_name?> = new MontiTable(document.getElementById("<?=$id?>"), <?=json_encode($options)?>);
 			});
 		</script>
 	<?php $this->stop_script(); ?>

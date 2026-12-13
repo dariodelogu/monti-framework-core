@@ -4,7 +4,7 @@
 	/**
 	 * Serves the JS and CSS shipped by the core from the vendor folder, so they don't need to be copied into the projects.
 	 */
-	class AssetController {
+	class AssetsController {
 
 		private const ROOT_PATH = __DIR__ . "/../../src";
 
