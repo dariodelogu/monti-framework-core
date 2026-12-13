@@ -1,0 +1,135 @@
+.st-wrapper {
+	position: relative;
+}
+
+.st-loader {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	padding: 15px;
+	background-color: rgba(255, 255, 255, 0.9);
+}
+
+.st-top-controls,
+.st-bottom-controls,
+.st-thead-cell {
+	display: flex;
+}
+
+.st-top-controls > div,
+.st-bottom-controls > div,
+.st-thead-cell > div:first-child {
+	flex: 1 1 auto;
+}
+
+.st-thead-cell {
+	cursor: pointer;
+}
+
+.st-top-controls > div:last-child,
+.st-bottom-controls > div:last-child {
+	text-align: right;
+}
+
+.st-caret-up,
+.st-caret-down {
+	border: 5px solid #999;
+	border-right-color: transparent;
+	border-left-color: transparent;
+	margin-bottom: 2px;
+}
+
+.st-caret-up {
+	border-top-color: transparent;
+}
+
+.st-caret-down {
+	border-bottom-color: transparent;
+}
+
+.st-caret-up.active {
+	border-bottom-color: #333!important;
+}
+
+.st-caret-down.active {
+	border-top-color: #333!important;
+}
+
+.st-ordering-arrows {
+	position: relative;
+}
+
+.st-ordering-arrows > div {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	right: 0px;
+}
+
+.st-pagination {
+	margin: 1rem;
+}
+
+.st-pagination-wrapper {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+}
+
+/* Frecce e numeri hanno tutti la stessa dimensione e sono attaccati (bordi condivisi) */
+.st-pagination .st-pagination-btn,
+.st-pagination-pages .st-pagination-page-to a {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 40px;
+	height: 40px;
+	padding: 0 12px;
+	background-color: #fefefe;
+	text-align: center;
+	text-decoration: none;
+	border: 1px solid silver;
+}
+
+.st-pagination-prev a::before,
+.st-pagination-next a::before {
+	content: '';
+	display: block;
+	border: 5px solid #999;
+	border-top-color: transparent;
+	border-bottom-color: transparent;
+	position: relative;
+}
+
+.st-pagination-prev a::before {
+	border-left-color: transparent;
+	transform: translateX(-2px);
+}
+
+.st-pagination-next a::before {
+	border-right-color: transparent;
+	transform: translateX(2px);
+}
+
+.st-pagination-pages {
+	display: flex;
+}
+
+.st-pagination-pages .st-pagination-page-to a.active {
+	font-weight: bold;
+}
+
+.st-pagination-wrapper > div + div,
+.st-pagination-pages .st-pagination-page-to + .st-pagination-page-to {
+	margin-left: -1px;
+}
+
+.st-pagination-wrapper > div:first-child .st-pagination-btn {
+	border-radius: 6px 0 0 6px;
+}
+
+.st-pagination-wrapper > div:last-child .st-pagination-btn {
+	border-radius: 0 6px 6px 0;
+}

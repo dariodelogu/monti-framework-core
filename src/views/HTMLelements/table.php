@@ -17,7 +17,7 @@
 ?>
 <?php if($advanced): ?>
 	<?php $this->start_style() ?>
-		<link rel="stylesheet" type="text/css" href="/src/evoTable/evo-table.css">
+		<link rel="stylesheet" type="text/css" href="<?= \App\System\Http\AssetController::getUrl("evoTable/evo-table.css") ?>">
 	<?php $this->stop_style() ?>
 <?php endif; ?>
 
@@ -58,7 +58,7 @@
 
 <?php if($advanced): ?>
 	<?php $this->start_script(); ?>
-		<script type="text/javascript" src="/src/evoTable/EvoTable.js"></script>
+		<script type="text/javascript" src="<?= \App\System\Http\AssetController::getUrl("evoTable/EvoTable.js") ?>"></script>
 	<?php $this->stop_script(["id" => "datatable"]); ?>
 	<?php $this->start_script(); ?>
 		<script>
