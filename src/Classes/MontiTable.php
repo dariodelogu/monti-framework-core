@@ -2,7 +2,34 @@
 	namespace App\Classes;
 
 	/**
-	 * Answers the requests of the MontiTable.js tables: search, ordering and pagination of a query.
+	 * Server side of the MontiTable.js tables: applies to an Eloquent query the search, the ordering and the pagination of the request, and builds the JSON answer of the table.
+	 *
+	 * The request parameters are:
+	 *
+	 * - `q`: the searched text
+	 * - `ordering[index]`: "asc" or "desc", for the column of the cell with that index
+	 * - `offset`: rows to skip
+	 * - `length`: rows of a page, all of them without it
+	 *
+	 * Usage in a controller:
+	 *
+	 * ```php
+	 * $table = new \App\Classes\MontiTable(User::query(), $request);
+	 * $table->setColumnsOrder([
+	 *     "users.username",
+	 *     "users.email",
+	 * ]);
+	 * $table->setDefaultOrder([
+	 *     "users.username" => "asc",
+	 * ]);
+	 * $table->parseRows(function($user) {
+	 *     return [
+	 *         e($user->username),
+	 *         e($user->email),
+	 *     ];
+	 * });
+	 * return $table->getResponseArray();
+	 * ```
 	 */
 	class MontiTable {
 
@@ -15,9 +42,23 @@
 		private ?int $count_value = null;
 		private string $search_type = "substring";
 
+		/**
+		 * Number of rows, set by countRows(). It includes the search.
+		 *
+		 * @var int
+		 */
 		public int $total = 0;
+		/**
+		 * Number of rows that match the search, set by countRows().
+		 *
+		 * @var int
+		 */
 		public int $filtered = 0;
 
+		/**
+		 * @param \Illuminate\Database\Eloquent\Builder $query   The base query, with its joins and conditions.
+		 * @param \App\System\Http\ServerRequest         $request The request sent by the table.
+		 */
 		public function __construct(
 			\Illuminate\Database\Eloquent\Builder $query,
 			private readonly \App\System\Http\ServerRequest $request
@@ -26,17 +67,28 @@
 		}
 
 		/**
-		 * @param      array  $columns  The column of every cell of the table, an empty string if it has none.
-		 *                              They are used both for ordering and searching
+		 * Sets the database column of every cell of the table, used to order and to search.
+		 *
+		 * Without parsed rows the same columns are also the content of the cells.
+		 *
+		 * @param array $columns One column for each cell, in the order of the cells. An empty string
+		 *                       for a cell that can not be ordered nor searched.
+		 *
+		 * @return void
 		 */
 		public function setColumnsOrder(array $columns) {
 			$this->columns = $columns;
 		}
 
 		/**
-		 * @param      array|\Illuminate\Support\Collection  $default_order  Column => direction, or a collection of
-		 *                                                                   objects with name and direction.
-		 *                                                                   Used when the table is not ordered
+		 * Sets the ordering used when the request does not ask for a valid one.
+		 *
+		 * @param array|\Illuminate\Support\Collection $default_order Column as key and direction as value, or a
+		 *                                                             collection of objects with the properties
+		 *                                                             "name" and "direction". Columns with an
+		 *                                                             empty direction are skipped.
+		 *
+		 * @return void
 		 */
 		public function setDefaultOrder(array|\Illuminate\Support\Collection $default_order) {
 			if($default_order instanceof \Illuminate\Support\Collection) {
@@ -46,19 +98,38 @@
 			$this->default_order = array_filter($default_order);
 		}
 
+		/**
+		 * Excludes some columns from the search, without removing their ordering.
+		 *
+		 * Every call replaces the previous list.
+		 *
+		 * @param array $columns Columns as written in setColumnsOrder().
+		 *
+		 * @return void
+		 */
 		public function ignoreSearchOn(array $columns) {
 			$this->ignore_search_columns = $columns;
 		}
 
 		/**
-		 * @param      \Closure  $closure  Receives the query and the searched term, to add other "or" clauses
+		 * Adds a clause to the search, for example on a related table.
+		 *
+		 * The clause is applied only when there is a searched text, together with the ones of the columns: use "or" methods such as orWhere() and orWhereHas().
+		 *
+		 * @param \Closure $closure Receives the search query and the searched text.
+		 *
+		 * @return void
 		 */
 		public function addSearchClause(\Closure $closure) {
 			$this->custom_searches[] = $closure;
 		}
 
 		/**
-		 * @param      string  $search_type  "substring" or "strict" (whole words only)
+		 * Sets how the text is searched in the columns. Other values are ignored.
+		 *
+		 * @param string $search_type "substring" (default) finds the text anywhere, "strict" only as whole words.
+		 *
+		 * @return void
 		 */
 		public function searchType(string $search_type) {
 			if(in_array($search_type, ["substring", "strict"])) {
@@ -66,18 +137,31 @@
 			}
 		}
 
+		/**
+		 * Returns the base query, without the ordering, the search and the pagination of the request.
+		 *
+		 * @return \Illuminate\Database\Eloquent\Builder
+		 */
 		public function model() {
 			return $this->query;
 		}
 
+		/**
+		 * Replaces the base query.
+		 *
+		 * @param \Illuminate\Database\Eloquent\Builder $query The new base query.
+		 *
+		 * @return void
+		 */
 		public function updateModel(\Illuminate\Database\Eloquent\Builder $query) {
 			$this->query = $query;
 		}
 
 		/**
-		 * The query with the ordering and the search of the request, without pagination.
+		 * Returns a copy of the base query with the ordering and the search of the request,
+		 * without the pagination. Useful to read all the matching rows, for example to sum them.
 		 *
-		 * @return     \Illuminate\Database\Eloquent\Builder
+		 * @return \Illuminate\Database\Eloquent\Builder
 		 */
 		public function build() {
 			$query = clone $this->query;
@@ -89,7 +173,11 @@
 		}
 
 		/**
-		 * @param      \Closure  $closure  Receives the searched query and returns the rows count
+		 * Replaces the standard count with a custom one. The closure is called immediately, so call this method after ignoreSearchOn(), addSearchClause() and searchType().
+		 *
+		 * @param \Closure $closure Receives a copy of the base query with the search and returns the number of rows.
+		 *
+		 * @return void
 		 */
 		public function setCount(\Closure $closure) {
 			$query = clone $this->query;
@@ -97,14 +185,21 @@
 			$this->count_value = $closure($query);
 		}
 
+		/**
+		 * Sets the number of rows, when it is already known.
+		 *
+		 * @param int $count Number of rows that match the search.
+		 *
+		 * @return void
+		 */
 		public function setCountRaw(int $count) {
 			$this->count_value = $count;
 		}
 
 		/**
-		 * The models of the requested page, all of them without a "length" in the request.
+		 * Returns the models of the requested page, or all of them without a "length" in the request.
 		 *
-		 * @return     \Illuminate\Database\Eloquent\Collection
+		 * @return \Illuminate\Database\Eloquent\Collection
 		 */
 		public function getRows() {
 			$query = $this->build();
@@ -115,6 +210,13 @@
 			return $query->get();
 		}
 
+		/**
+		 * Counts the rows that match the search and stores the result in $total and $filtered.
+		 *
+		 * A count set with setCount() or setCountRaw() is used as it is.
+		 *
+		 * @return int
+		 */
 		public function countRows() : int {
 			$count = $this->count_value;
 			if(is_null($count)) {
@@ -136,22 +238,45 @@
 		}
 
 		/**
-		 * @param      \Closure  $closure  Turns a model into the list of the cells, printed as HTML
+		 * Reads the rows of the requested page and turns every model into the cells of a row.
+		 *
+		 * The cells are printed as HTML: escape the values written by the users with e().
+		 *
+		 * @param \Closure $closure Receives a model and returns the list of its cells.
+		 *
+		 * @return void
 		 */
 		public function parseRows(\Closure $closure) {
 			$this->parsed_rows = $this->getRows()->map($closure)->toArray();
 		}
 
+		/**
+		 * Sets the rows directly, instead of parsing the models.
+		 *
+		 * @param array $parsed_rows One list of cells for each row, printed as HTML.
+		 *
+		 * @return array The rows just set.
+		 */
 		public function setParsedRows(array $parsed_rows) {
 			return $this->parsed_rows = $parsed_rows;
 		}
 
+		/**
+		 * Returns the rows set by parseRows() or setParsedRows().
+		 *
+		 * @return array
+		 */
 		public function getParsedRows() : array {
 			return $this->parsed_rows;
 		}
 
 		/**
-		 * Without parsed rows the cells are the values of the ordering columns.
+		 * Builds the answer of the table: return it from the controller.
+		 *
+		 * Without parsed rows the cells are the values of the columns of setColumnsOrder(), printed as HTML.
+		 * "recordsTotal" and "recordsFiltered" both count the rows that match the search.
+		 *
+		 * @return array With the keys "recordsTotal", "recordsFiltered" and "data".
 		 */
 		public function getResponseArray() : array {
 			$data = $this->parsed_rows;
@@ -173,6 +298,11 @@
 			];
 		}
 
+		/**
+		 * The valid ordering of the request, or the default one.
+		 *
+		 * @return array Column as key and direction as value.
+		 */
 		private function getOrder() : array {
 			$order = [];
 			$requested_order = $this->request->input("ordering", []);
@@ -184,6 +314,13 @@
 			return $order ?: $this->default_order;
 		}
 
+		/**
+		 * Adds to the query the search of the request, grouped to keep the other conditions.
+		 *
+		 * @param \Illuminate\Database\Eloquent\Builder $query The query to filter.
+		 *
+		 * @return void
+		 */
 		private function applySearch(\Illuminate\Database\Eloquent\Builder $query) {
 			$term = $this->request->input("q", "");
 			if(!is_string($term) || $term === "") {
