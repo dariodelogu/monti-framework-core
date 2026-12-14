@@ -161,7 +161,7 @@
 				$filename = $exp[1];
 			}
 			if($namespace === null) {
-				throw \Exception("Missing namespace for module view $filename");
+				throw new \Exception("Missing namespace for module view $filename");
 			}
 			$paths = array_map(fn($path) => $path . "/" . $namespace, [root_path("src/views")]);
 			$paths[] = self::$available_modules_source_paths[$namespace];

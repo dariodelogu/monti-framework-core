@@ -1,6 +1,5 @@
 <?php
 	router()->get("/sitemap.xml", [\App\System\Document\Document::class, "sitemap"])->name("sitemap.show")->withoutLanguage();
-	router()->get("/sitemap", [\App\System\Document\Document::class, "generate"])->name("sitemap.generate")->withoutLanguage();
 
 	router()->get("/robots.txt", [\App\System\Document\Document::class, "robots"])->name("robots")->withoutLanguage();
 	router()->get("/llms.txt", [\App\System\Document\Document::class, "llms"])->name("llms")->withoutLanguage();

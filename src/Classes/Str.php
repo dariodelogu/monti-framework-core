@@ -31,7 +31,7 @@
 		 */
 		public static function remove_symbols(string $string, array $except = []) : string {
 			$result = mb_strtolower($string);
-			$result = self::remove_accents($string);
+			$result = self::remove_accents($result);
 			return trim(preg_replace("/[^a-zA-Z0-9 " . implode("", $except) . "]/", "", $result));
 		}
 
@@ -47,7 +47,7 @@
 		 */
 		public static function sanitize_string(string $string, string $space = "", array $include_chars = []) : string {
 			$result = mb_strtolower($string);
-			$result = self::remove_accents($string);
+			$result = self::remove_accents($result);
 			//$result = trim(preg_replace("/[^a-z0-9 ]/", "", $result));
 			$result = preg_replace("/( )+/", $space, $result);
 			if(!empty($include_chars)) {
