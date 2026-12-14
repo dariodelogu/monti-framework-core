@@ -20,7 +20,7 @@
 			$root_path = realpath(self::ROOT_PATH);
 			$file_path = realpath(self::ROOT_PATH . "/" . $path);
 			//the second check stops the paths going out of the folder with ".."
-			if($file_path === false || !str_starts_with($file_path, $root_path . DIRECTORY_SEPARATOR) || !is_file($file_path)) {
+			if($file_path === false || !str_starts_with($file_path, $root_path . DIRECTORY_SEPARATOR) || !is_file($file_path) || str_ends_with($file_path, ".php")) {
 				abort(404);
 			}
 			$extension = \App\System\File::getExtensionFromString($file_path);
