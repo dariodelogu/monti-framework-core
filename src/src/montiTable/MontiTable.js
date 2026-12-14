@@ -239,16 +239,37 @@ var MontiTable = function(table, options) {
 				});
 			});
 		},
-		toggle: function(orderedCell) {
-			var direction = orderedCell.getAttribute("data-order-direction") === "asc" ? "desc" : "asc";
-			Array.from(orderedCell.parentNode.cells).forEach(function(cell) {
+		toggle: function(clickedCell) {
+			var currentDirection = clickedCell.getAttribute("data-order-direction");
+			var nextDirection = this.getNextDirection(currentDirection);
+			//only one column at a time can be ordered
+			this.removeDirections(clickedCell.parentNode);
+			if(nextDirection !== null) {
+				this.setDirection(clickedCell, nextDirection);
+			}
+			_this.render();
+		},
+		//every click moves to the next state: not ordered, ascending, descending, not ordered
+		getNextDirection: function(currentDirection) {
+			if(currentDirection === "asc") {
+				return "desc";
+			}
+			if(currentDirection === "desc") {
+				return null;
+			}
+			return "asc";
+		},
+		removeDirections: function(headRow) {
+			Array.from(headRow.cells).forEach(function(cell) {
 				cell.removeAttribute("data-order-direction");
 				cell.querySelector(".st-caret-up").classList.remove("active");
 				cell.querySelector(".st-caret-down").classList.remove("active");
 			});
-			orderedCell.setAttribute("data-order-direction", direction);
-			orderedCell.querySelector(direction === "asc" ? ".st-caret-up" : ".st-caret-down").classList.add("active");
-			_this.render();
+		},
+		setDirection: function(cell, direction) {
+			var caretSelector = direction === "asc" ? ".st-caret-up" : ".st-caret-down";
+			cell.setAttribute("data-order-direction", direction);
+			cell.querySelector(caretSelector).classList.add("active");
 		},
 		get: function() {
 			return Array.from(_this.table.get().querySelectorAll("[data-order-direction]")).map(function(cell) {
