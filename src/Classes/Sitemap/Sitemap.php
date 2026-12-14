@@ -3,12 +3,18 @@
 
 	class Sitemap {
 
+		/**
+		 * @var        Url[]  URLs of the sitemap
+		 */
 		private $urls = [];
 
 		public function addUrl(Url $url) {
 			$this->urls[] = $url;
 		}
 
+		/**
+		 * @return     string
+		 */
 		public function render() {
 			$result  = '
 				<?xml version="1.0" encoding="UTF-8"?>

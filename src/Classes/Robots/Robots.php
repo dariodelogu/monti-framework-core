@@ -6,8 +6,14 @@
 
 	class Robots {
 
+		/**
+		 * @var        array  Rules by path
+		 */
 		private array $rules = [];
 
+		/**
+		 * @var        array  Free lines added after the rules
+		 */
 		private array $lines = [];
 
 		/**
@@ -60,6 +66,11 @@
 			return implode("\n", array_merge($output, $this->lines)) . "\n";
 		}
 
+		/**
+		 * @param      string  $directive  "Allow" or "Disallow"
+		 * @param      string  $path  The path without language
+		 * @param      bool  $has_language  Whether the path takes the language prefix
+		 */
 		private function setRule(string $directive, string $path, bool $has_language) {
 			$this->rules[$path] = [
 				"directive" => $directive,

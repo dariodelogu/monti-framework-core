@@ -1,9 +1,6 @@
 <?php
 	namespace App\System\Http;
 
-	/**
-	 * Serves the JS and CSS shipped by the core from the vendor folder, so they don't need to be copied into the projects.
-	 */
 	class AssetsController {
 
 		private const ROOT_PATH = __DIR__ . "/../../src";
@@ -15,6 +12,10 @@
 			return "/monti/src/" . $path . "?v=" . filemtime(self::ROOT_PATH . "/" . $path);
 		}
 
+		/**
+		 * Sends a static file of the core and exits, 404 if missing.
+		 * @param      string  $path  File path relative to the served folder
+		 */
 		public function show(string $path) {
 			$root_path = realpath(self::ROOT_PATH);
 			$file_path = realpath(self::ROOT_PATH . "/" . $path);

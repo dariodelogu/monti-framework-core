@@ -6,9 +6,9 @@
 	$options = isset($options) && is_array($options) ? $options : [];
 
 	$pagination = (isset($pagination) && is_bool($pagination) && $pagination) || isset($options["pagination"]);
-	//$navigation puo' essere: false (nessuna navigazione), true (bottoni di default dentro lo slider),
-	//oppure un array ["prevEl" => "#selettore", "nextEl" => "#selettore"] per bottoni HTML esterni gia' presenti in pagina;
-	//in questo caso lo slider non genera markup proprio, usa solo quei selettori.
+	//$navigation can be: false (no navigation), true (default buttons inside the slider),
+	//or an array ["prevEl" => "#selector", "nextEl" => "#selector"] for external HTML buttons already in the page;
+	//in this case the slider generates no markup of its own, it only uses those selectors.
 	$custom_navigation = is_array($navigation ?? null);
 	$navigation_enabled = $custom_navigation || ($navigation ?? false) === true;
 	$scrollbar = isset($scrollbar) && is_bool($scrollbar) ? $scrollbar : false;
@@ -44,9 +44,9 @@
 
 <?php $this->start_style() ?>
 	<link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/Swiper/8.3.1/swiper-bundle.css" crossorigin="anonymous" referrerpolicy="no-referrer" onload="this.onload=null;this.rel='stylesheet'">
-	<!-- niente fallback <noscript>: viene "spacchettato" dal motore di view di questo componente
-	(a differenza del blocco head statico di ris_home.php), producendo un <link> bloccante duplicato.
-	Accettabile: senza JS lo slider Swiper stesso non funzionerebbe comunque. -->
+	<!-- no <noscript> fallback: it gets "unwrapped" by the view engine of this component
+	(unlike the static head block of ris_home.php), producing a duplicated blocking <link>.
+	Acceptable: without JS the Swiper slider itself would not work anyway. -->
 	<style>
 		:root {
 			--swiper-theme-color: var(--primary)!important;

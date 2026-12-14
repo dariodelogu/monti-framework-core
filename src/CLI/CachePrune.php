@@ -4,9 +4,6 @@
 	use App\System\CLI\Command;
 	use App\System\CLI\Console;
 
-	/**
-	 * Removes the expired entries from the cache. It can be scheduled, e.g. with a cron job.
-	 */
 	class CachePrune extends Command {
 
 		public function description(): string {

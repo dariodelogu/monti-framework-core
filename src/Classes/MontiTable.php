@@ -1,40 +1,16 @@
 <?php
 	namespace App\Classes;
 
-	/**
-	 * Server side of the MontiTable.js tables: applies to an Eloquent query the search, the ordering and the pagination of the request, and builds the JSON answer of the table.
-	 *
-	 * The request parameters are:
-	 *
-	 * - `q`: the searched text
-	 * - `ordering[index]`: "asc" or "desc", for the column of the cell with that index
-	 * - `offset`: rows to skip
-	 * - `length`: rows of a page, all of them without it
-	 *
-	 * Usage in a controller:
-	 *
-	 * ```php
-	 * $table = new \App\Classes\MontiTable(User::query(), $request);
-	 * $table->setColumnsOrder([
-	 *     "users.username",
-	 *     "users.email",
-	 * ]);
-	 * $table->setDefaultOrder([
-	 *     "users.username" => "asc",
-	 * ]);
-	 * $table->parseRows(function($user) {
-	 *     return [
-	 *         e($user->username),
-	 *         e($user->email),
-	 *     ];
-	 * });
-	 * return $table->getResponseArray();
-	 * ```
-	 */
 	class MontiTable {
 
 		private \Illuminate\Database\Eloquent\Builder $query;
+		/**
+		 * @var        array  Database column of every cell
+		 */
 		private array $columns = [];
+		/**
+		 * @var        array  Order used when the request has none
+		 */
 		private array $default_order = [];
 		private array $custom_searches = [];
 		private array $ignore_search_columns = [];

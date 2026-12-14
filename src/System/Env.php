@@ -2,6 +2,9 @@
 	namespace App\System;
 
 	class Env {
+		/**
+		 * @var        array  Variables by name
+		 */
 		public static $env_vars = [];
 
 		/**

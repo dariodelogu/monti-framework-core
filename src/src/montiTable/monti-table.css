@@ -77,7 +77,7 @@
 	align-items: center;
 }
 
-/* Frecce e numeri hanno tutti la stessa dimensione e sono attaccati (bordi condivisi) */
+/* Arrows and numbers all have the same size and are attached (shared borders) */
 .st-pagination .st-pagination-btn,
 .st-pagination-pages .st-pagination-page-to a {
 	box-sizing: border-box;

@@ -1,26 +1,11 @@
 <?php
 	namespace App\System;
 
-	/**
-	 * Copies the resources of the modules into the project.
-	 *
-	 * The copy is idempotent and doesn't destroy the customizations of the project. For every file:
-	 *   - missing in the destination: it's copied
-	 *   - present with the same content: nothing happens
-	 *   - present with a different content: it's kept and reported, or overwritten if the copy is forced
-	 * Directories are merged file by file: the files existing only in the destination are never removed.
-	 *
-	 * Usage:
-	 *   $resource_copier = new ResourceCopier($force, $selected_keys);  by default nothing is overwritten
-	 *                                                                   and every key is copied
-	 *   $resource_copier->copy($key, $source, $destination);            once for every resource
-	 *   $resource_copier->copiedFilesCount();
-	 *   $resource_copier->keptFiles();
-	 *
-	 * The count and the kept files cover all the copies made by the instance.
-	 */
 	class ResourceCopier {
 
+		/**
+		 * @var        int  Files written by this instance
+		 */
 		private int $copied_files_count = 0;
 
 		/**

@@ -1,11 +1,6 @@
 <?php
 	namespace App\CLI;
 
-	/**
-	 * Arguments of the setup command: what to install and whether to overwrite the existing files.
-	 *
-	 * An instance is created only by parse(), so its values are always valid, and it can't be changed.
-	 */
 	class SetupArguments {
 
 		/**
@@ -78,9 +73,6 @@
 			return new self($force, $modules, empty($types) ? $available_types : $types);
 		}
 
-		/**
-		 * Tells whether the database has to be installed.
-		 */
 		public function includesDatabase(): bool {
 			return in_array(self::DATABASE_TYPE, $this->types, true);
 		}

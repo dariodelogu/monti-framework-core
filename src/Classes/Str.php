@@ -101,11 +101,10 @@
 		}
 
 		/**
-		 * Remove all spaces from given string
-		 *
-		 * @param string $subject The subject string
-		 * @param string $replace Optional replace for spacing
-		 * @return void
+		 * Every group of spaces is replaced once.
+		 * @param      string  $subject  The subject string
+		 * @param      string  $replace  Replacement of every group of spaces
+		 * @return     string
 		 */
 		public static function remove_spaces(string $subject, string $replace = "") {
 			return preg_replace("/\s+/i", $replace, $subject);

@@ -7,6 +7,9 @@
 
 	class Database {
 
+		/**
+		 * @var        \Illuminate\Database\Capsule\Manager|null  ORM instance
+		 */
 		public static $orm = null;
 
 		/**

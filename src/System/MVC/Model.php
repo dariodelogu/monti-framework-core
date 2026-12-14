@@ -17,8 +17,10 @@
 		}
 
 		/**
-		 * Illuminate\Database\Eloquent\SoftDeletes updates deleted_at only
-		 * See main/System/Observers/ModelsObserver.php deleting()
+		 * Also fills "deletion_user": Laravel SoftDeletes sets "deleted_at" only.
+		 * @param      string|null  $date  Deletion date in "Y-m-d H:i:s" format, now if null
+		 * @param      string  $connection  Connection used to inspect the table columns
+		 * @return     bool
 		 */
 		public function _delete(?string $date = null, string $connection = "default") {
 			if(\DB::connection($connection)->getSchemaBuilder()->hasColumn($this->getTable(), 'deleted_at')) {
@@ -31,11 +33,9 @@
 		}
 
 		/**
-		 * Finds a model or response with 404
-		 *
-		 * @param      int|string  $id     The model id
-		 *
-		 * @return     An object that represents the model
+		 * 404 if not found.
+		 * @param      int|string  $id  Model id
+		 * @return     static
 		 */
 		public static function findOr404(int|string $id) {
 			$find = static::find($id);
@@ -44,18 +44,15 @@
 		}
 
 		/**
-		 * General method that returns the model user
-		 *
-		 * @return     \App\Modules\Users\User
+		 * @return     \Illuminate\Database\Eloquent\Relations\BelongsTo
 		 */
 		public function user() {
 			return $this->belongsTo(\App\Modules\Users\User::class, "user_id");
 		}
 
 		/**
-		 * Generic method that returns the user who created the record
-		 *
-		 * @return     \App\Modules\Users\User
+		 * Deleted users included.
+		 * @return     \Illuminate\Database\Eloquent\Relations\BelongsTo
 		 */
 		public function creationUser() {
 			return $this->belongsTo(\App\Modules\Users\User::class, "creation_user")->withTrashed();

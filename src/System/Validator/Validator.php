@@ -3,9 +3,16 @@
 
 	class Validator {
 
+		/**
+		 * @var        \Somnambulist\Components\Validation\Validation  Underlying validation
+		 */
 		private $validator = null
 		;
 
+		/**
+		 * @param      array  $data  Data to validate
+		 * @param      array  $rules  Rules by field
+		 */
 		public function __construct(array $data, array $rules) {
 			$factory = new \Somnambulist\Components\Validation\Factory();
 			$factory->addRule('before', new \App\System\Validator\Rules\Before());

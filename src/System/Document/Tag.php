@@ -3,12 +3,21 @@
 
 	class Tag {
 		// The name of the HTML tag (e.g., "div", "span")
+		/**
+		 * @var        string  Lowercase tag name, for example "div"
+		 */
 		private string $tag_name = "";
 
 		// Associative array of HTML attributes (e.g., ["class" => "my-class"])
+		/**
+		 * @var        array  Attributes, for example ["class" => "my-class"]
+		 */
 		public array $attributes = [];
 
 		// Content inside the tag (e.g., "Hello World")
+		/**
+		 * @var        string  Inner HTML
+		 */
 		public string $content = "";
 
 		/**

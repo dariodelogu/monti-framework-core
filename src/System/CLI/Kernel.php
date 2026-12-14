@@ -1,9 +1,6 @@
 <?php
 	namespace App\System\CLI;
 
-	/**
-	 * Runs the command requested on the command line, among the ones registered in \App\System\CLI.
-	 */
 	class Kernel {
 
 		private Console $console;

@@ -7,6 +7,11 @@
         protected string $message = 'rule.before';
         protected array $fillableParams = ['time'];
 
+        /**
+         * @param      mixed  $value  Value to check
+         * @return     bool
+         * @throws     \Exception  If a date cannot be parsed
+         */
         #[\Override]
         public function check($value): bool
         {

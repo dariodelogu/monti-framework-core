@@ -6,6 +6,10 @@ class ModelsObserver {
 
     public function retrieved($model): void {}
 
+    /**
+     * Sets "creation_user" to the logged user, 0 if nobody.
+     * @param      \App\System\MVC\Model  $model  Model
+     */
     public function creating($model): void {
         if(\DB::connection($model->getConnection()->getName())->getSchemaBuilder()->hasColumn($model->getTable(), 'creation_user')) {
             $model->creation_user = \Auth::id() ?? 0;
@@ -22,6 +26,10 @@ class ModelsObserver {
 
     public function saved($model): void {}
 
+    /**
+     * Fills the deletion fields of soft deletable models.
+     * @param      \App\System\MVC\Model  $model  Model
+     */
     public function deleting($model): void {
         $uses = class_uses($model);
         if(in_array("Illuminate\Database\Eloquent\SoftDeletes", $uses)) {

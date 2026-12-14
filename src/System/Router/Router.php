@@ -131,12 +131,11 @@
 		}
 
 		/**
-		 * Shortcut for a GET route that returns a view.
-		 *
-		 * @param string $url The URL of the route.
-		 * @param string $name The name of the view.
-		 * @param array $arguments Optional arguments to pass to the view.
-		 * @return \League\Route\Route The created route instance.
+		 * GET route that returns a view.
+		 * @param      string  $url  The URL of the route.
+		 * @param      string  $name  The name of the view.
+		 * @param      array  $arguments  Optional arguments to pass to the view.
+		 * @return     Route  The created route instance.
 		 */
 		public function view(string $url, string $name, array $arguments = []) {
 			return $this->get($url, function() use ($name, $arguments) {
@@ -217,12 +216,11 @@
 		}
 
 		/**
-		 * Parse a callable for a route.
-		 *
-		 * @param Route $route The route instance.
-		 * @param callable|string|array $callable The callable to parse.
-		 * @param array $request_params The request parameters.
-		 * @return array Parsed callable details.
+		 * Resolves handler and arguments of a route, injecting the ServerRequest where asked.
+		 * @param      Route  $route  The route instance.
+		 * @param      callable|string|array  $callable  Closure, "Class@method" or [class, method].
+		 * @param      array  $request_params  The request parameters.
+		 * @return     array  "is_class", "class", "method", "params" and "callable".
 		 */
 		private function parseCallable($route, $callable, $request_params) {
 			$is_class = false;
@@ -272,6 +270,13 @@
 			];
 		}
 
+		/**
+		 * The dispatcher must be already built, path without language.
+		 * Returns "status" (200, 404 or 405), "route" and "params".
+		 * @param      string  $method  HTTP method.
+		 * @param      string  $path  Path without language.
+		 * @return     array  "status" (200, 404 or 405), "route" and "params".
+		 */
 		public function matchRoute(string $method, string $path) {
 			$info = $this->dispatcher->dispatch($method, $path);
 			$result = [

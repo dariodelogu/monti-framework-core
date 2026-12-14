@@ -6,6 +6,10 @@ use Composer\Script\Event;
 
 class DiscoveryScript
 {
+    /**
+     * Writes cache/providers.php from "extra.monti-framework.providers" of the packages.
+     * @param      Event  $event  Composer event
+     */
     public static function postAutoloadDump(Event $event): void
     {
         $vendorDir = $event->getComposer()->getConfig()->get('vendor-dir');

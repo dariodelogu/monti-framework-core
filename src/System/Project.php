@@ -3,14 +3,29 @@
 
 	class Project {
 
+		/**
+		 * @var        Project|null  Current project
+		 */
 		public static $instance = null;
+		/**
+		 * @var        array  Controller class names by module name
+		 */
 		public static array $modules = [];
 
 		private static ?string $rootPath = null;
 
+		/**
+		 * @var        string  Name from config/app.php
+		 */
 		public readonly string $name;
+		/**
+		 * @var        string  Description from config/app.php
+		 */
 		public readonly string $description;
 
+		/**
+		 * Reads name and description from config/app.php.
+		 */
 		public function __construct() {
 			$app_conf = \App\System\Config::get(root_path("config/app.php"), "", []);
 			$this->name = $app_conf["name"] ?? "";
@@ -330,6 +345,10 @@
 			return isset(self::$modules[$module]);
 		}
 
+		/**
+		 * @param      string  $name  Module name
+		 * @param      string  $fqcn  Class of its controller
+		 */
 		public static function pushModule(string $name, string $fqcn) {
 			self::$modules[$name] = $fqcn;
 		}

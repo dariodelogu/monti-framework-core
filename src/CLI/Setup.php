@@ -4,23 +4,6 @@
 	use App\System\CLI\Command;
 	use App\System\CLI\Console;
 
-	/**
-	 * Runs the setup of the modules registered in the project.
-	 *
-	 * Optional methods of a module, called in two phases:
-	 *   1. setupOptions()         values to ask: ["option_name" => ["label" => string, "secret" => bool]]
-	 *      setupDatabase($options)  installs the schema
-	 *      setup($options)          copies the files
-	 *   2. afterSetup($modules)   runs when all the tables exist, receives the selected modules and returns
-	 *                             (array or generator) the lines to print, "warning" as key for a warning
-	 *
-	 * Options are read from the stdin ("Module.option_name=value") when there's no terminal, otherwise asked.
-	 *
-	 * Arguments:
-	 *   --module=First,Second  installs only these modules
-	 *   --only=first,second    installs only these types (see SetupArguments), database includes phase 2
-	 *   --force                overwrites the files already present in the project
-	 */
 	class Setup extends Command {
 
 		private Console $console;

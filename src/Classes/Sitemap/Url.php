@@ -2,6 +2,9 @@
 	namespace App\Classes\Sitemap;
 
 	class Url {
+		/**
+		 * @var        array  URL by locale
+		 */
 		private $alternates = [];
 
 		public 	$loc = "",
@@ -10,6 +13,9 @@
 				$priority = "1.0"
 		;
 
+		/**
+		 * @return     string
+		 */
 		public function render() {
 			$result = '
 				<url>
@@ -28,6 +34,11 @@
 			return $result;
 		}
 
+		/**
+		 * "_" in the locale becomes "-".
+		 * @param      string  $locale  Locale, "_" is converted to "-"
+		 * @param      string  $url  Absolute URL
+		 */
 		public function addAlternate(string $locale, string $url) {
 			$locale = str_replace("_", "-", $locale);
 			$this->alternates[$locale] = $url;

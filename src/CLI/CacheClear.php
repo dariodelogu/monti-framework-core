@@ -4,9 +4,6 @@
 	use App\System\CLI\Command;
 	use App\System\CLI\Console;
 
-	/**
-	 * Empties the whole cache.
-	 */
 	class CacheClear extends Command {
 
 		public function description(): string {

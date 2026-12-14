@@ -117,14 +117,14 @@
 	}
 
 	/**
-	 * Converts an array to object
-	 *
-	 * @param      mixed        $item   The array to convert
-	 *
-	 * @return     array  The resulting object
+	 * Converts an array to object, nested arrays included.
+	 * @param      array        $data   The array to convert
+	 * @return     object  The resulting object
 	 */
 	function array_to_object(array $data) {
-		return (object)array_map(__FUNCTION__, $data);
+		return (object)array_map(function($value) {
+			return is_array($value) ? array_to_object($value) : $value;
+		}, $data);
     }
 
     /**
@@ -181,10 +181,8 @@
 	}
 
 	/**
-	 * Minify the given CSS
-	 *
-	 * @param      string  $text
-	 *
+	 * Minifies CSS.
+	 * @param      string  $css
 	 * @return     string  Minified CSS
 	 */
 	function minify_css(string $css) : string {
@@ -318,9 +316,9 @@
 	}
 
 	/**
-	 * Stops the code execution and sends an HTTP response code
-	 *
-	 * @param      int   $code   The HTTP code
+	 * Stops the execution with an HTTP response code.
+	 * @param      int          $code     The HTTP code
+	 * @param      string|null  $message  Error message
 	 */
 	function abort(int $code, ?string $message = null) {
 		http_response_code($code);
@@ -349,10 +347,10 @@
 	}
 
 	/**
-	 * Stops the code execution and sends an HTTP response code if $condition
-	 *
+	 * abort() if the condition is true.
 	 * @param      bool  $condition
-	 * @param      int   $code       The HTTP code
+	 * @param      int          $code       The HTTP code
+	 * @param      string|null  $message    Error message
 	 */
 	function abort_if(bool $condition, int $code, ?string $message = null) {
 		if($condition) {

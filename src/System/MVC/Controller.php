@@ -3,10 +3,14 @@ namespace App\System\MVC;
 
 class Controller {
 
+    /**
+     * @var        \App\System\ResourceCopier|null  Copier used by copyResources()
+     */
     private ?\App\System\ResourceCopier $resource_copier = null;
 
     /**
-     * Sets the copier used by copyResources(), to decide how it copies and to read what it has done.
+     * Sets the copier used by copyResources().
+     * @param      \App\System\ResourceCopier  $resource_copier  Copier to use
      */
     public function setResourceCopier(\App\System\ResourceCopier $resource_copier): void {
         $this->resource_copier = $resource_copier;

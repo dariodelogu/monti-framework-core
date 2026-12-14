@@ -51,6 +51,9 @@
 		 */
 		public static int $parsing_progressive = 0;
 		//shared by the script blocks of the view, so they are printed in the order they are written
+		/**
+		 * @var        float|null  Order of the scripts
+		 */
 		private ?float $script_progressive = null;
 
 		/**
@@ -62,6 +65,9 @@
 			"no_namespace" => [],
 		];
 
+		/**
+		 * @var        array  View source paths added by the modules
+		 */
 		public static array $available_modules_source_paths = [];
 
 		/**
@@ -329,7 +335,7 @@
 			ob_end_clean();
 			$dom = new \DOMDocument();
 			libxml_use_internal_errors(true);
-			//Evita che il testo libero venga inserito in un tag p
+			//Prevents free text from being inserted into a <p> tag
 			$dom->loadHTML('<v-parsing>' . $content . '</v-parsing>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
 			//a priority given by the view wins, the higher the earlier the block is printed
 			$options["parsing_progressive"] ??= $this->script_progressive ??= round(microtime(true) * 1000);
@@ -363,9 +369,8 @@
 		}
 
 		/**
-		 * Starts a section.
-		 *
-		 * @param      string  $name   The section name
+		 * @param      string       $name     The section name
+		 * @param      string|null  $content  Content added to the section, stop_section() is still required
 		 */
 		public function start_section(string $name, ?string $content = null) {
 			if(!empty($this->opened_section)) {

@@ -1,12 +1,6 @@
 <?php
 	namespace App\System\CLI;
 
-	/**
-	 * Minimal terminal input/output helper shared by the CLI features.
-	 *
-	 * Colors are used only when the output is a terminal, NO_COLOR is not set
-	 * (https://no-color.org) or FORCE_COLOR is set.
-	 */
 	class Console {
 
 		private const RESET = "\033[0m";

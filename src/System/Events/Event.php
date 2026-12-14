@@ -2,6 +2,9 @@
 	namespace App\System\Events;
 
 	class Event {
+		/**
+		 * @var        array  Callables or class names
+		 */
 		private array $listeners = [];
 
 		/**
