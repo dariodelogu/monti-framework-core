@@ -301,7 +301,7 @@
 		 */
 		#[\Override]
 		public function handle(ServerRequestInterface $request): ResponseInterface {
-			$method = $request->input("_method") ?? $request->getMethod();
+			$method = $this->resolveMethod($request);
 
 			// Normalize the path by removing the trailing slash, except for the root path
 			$path = $request->getUri()->getPath();
@@ -375,6 +375,23 @@
 				$response->send();
 			}
 			return $response;
+		}
+
+		/**
+		 * "_method" overrides only a POST and only from the body: the CSRF token is checked on the real method,
+		 * so a link must not turn a GET into a PATCH or a DELETE.
+		 *
+		 * @param ServerRequestInterface $request
+		 * @return string
+		 */
+		private function resolveMethod(ServerRequestInterface $request): string {
+			$real_method = $request->getMethod();
+			if(strtoupper($real_method) !== "POST") {
+				return $real_method;
+			}
+			$body = $request->getParsedBody();
+			$method_override = is_array($body) ? ($body["_method"] ?? null) : null;
+			return is_string($method_override) && $method_override !== "" ? strtoupper($method_override) : $real_method;
 		}
 
 		/**
