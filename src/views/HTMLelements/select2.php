@@ -24,6 +24,39 @@
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
 <?php $this->stop_style(["id" => "select2_style"]) ?>
 
+<?php //the theme was written for select2 4.0: without these rules the search field of a multiple select takes a row of its own ?>
+<?php $this->start_style() ?>
+	<style>
+		.select2-container.select2-container--bootstrap-5 .select2-selection--multiple {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: .375rem;
+			/* same height of the other fields, also with chosen values */
+			padding-top: .3125rem;
+			padding-bottom: .3125rem;
+		}
+
+		.select2-container.select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__rendered {
+			display: contents;
+		}
+
+		.select2-container.select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__rendered .select2-selection__choice {
+			margin: 0;
+			padding-top: 0;
+			padding-bottom: 0;
+		}
+
+		.select2-container.select2-container--bootstrap-5 .select2-selection--multiple .select2-search {
+			width: auto;
+			flex: 1 1 auto;
+		}
+	</style>
+<?php $this->stop_style([
+	"id" => "select2_multiple_style",
+	"minify" => true
+]) ?>
+
 <?= view("HTMLelements/select", get_defined_vars()) ?>
 
 <?php $this->start_script() ?>

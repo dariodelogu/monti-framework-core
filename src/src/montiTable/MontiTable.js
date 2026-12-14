@@ -41,15 +41,9 @@ var MontiTable = function(table, options) {
 	this.onInit = function() {};
 
 	this.table = {
-		get: function() {
-			return table;
-		},
-		head: function() {
-			return this.get().tHead;
-		},
-		body: function() {
-			return this.get().tBodies[0];
-		},
+		get: () => table,
+		head: () => _this.table.get().tHead,
+		body: () => _this.table.get().tBodies[0],
 		empty: function() {
 			this.body().innerHTML = "";
 		},
@@ -63,9 +57,15 @@ var MontiTable = function(table, options) {
 				});
 				return row;
 			},
-			getShown: function() {
-				return Array.from(_this.table.body().rows);
-			},
+			//all the rows of a local table, the ones of the current page of a remote one
+			//an arrow function has no "this" of its own: the collection is reached from the instance
+			get: () => _this.table.rows.collection,
+			//the rows that match the search, ordered
+			getFiltered: () => _this.ordering._sort(_this.searching.filterRows(_this.searching.getTerm())),
+			//the rows of the current page
+			getShown: () => Array.from(_this.table.body().rows),
+			//the row is shown from the next render()
+			add: (addedRow) => _this.table.rows.collection.push(addedRow),
 			remove: function(removedRow) {
 				this.collection = this.collection.filter(function(row) {
 					return row !== removedRow;
@@ -182,6 +182,11 @@ var MontiTable = function(table, options) {
 				if(element.type === "checkbox") {
 					values[key] = element.checked ? "1" : "0";
 				}
+				else if(element.type === "select-multiple") {
+					values[key] = Array.from(element.selectedOptions).map(function(option) {
+						return option.value;
+					});
+				}
 				else if(element.type !== "radio" || element.checked) {
 					values[key] = element.value;
 				}
@@ -295,13 +300,6 @@ var MontiTable = function(table, options) {
 			return rows.slice().sort(function(firstRow, secondRow) {
 				return direction * ordering.compareCells(firstRow.cells[cellIndex], secondRow.cells[cellIndex]);
 			});
-		},
-		//passes to the callback the searched rows, ordered
-		reorder: function(callback) {
-			if(typeof callback !== "function") {
-				return;
-			}
-			callback(this._sort(_this.searching.filterRows(_this.searching.getTerm())));
 		}
 	};
 
@@ -417,9 +415,16 @@ var MontiTable = function(table, options) {
 
 		var url = new URL(options.remoteURL, window.location.href);
 		var data = this.buildParams();
-		for(var key in data) {
+		Object.keys(data).forEach(function(key) {
+			//a multiple select sends every chosen value: its name has to end with "[]"
+			if(Array.isArray(data[key])) {
+				data[key].forEach(function(value) {
+					url.searchParams.append(key, value);
+				});
+				return;
+			}
 			url.searchParams.set(key, data[key]);
-		}
+		});
 		this.loader.show();
 		fetch(url, {
 			headers: {
@@ -447,11 +452,7 @@ var MontiTable = function(table, options) {
 		}
 	};
 
-	this.renderLocal = function() {
-		this.ordering.reorder(function(rows) {
-			_this.showRows(rows);
-		});
-	};
+	this.renderLocal = () => _this.showRows(_this.table.rows.getFiltered());
 
 	this.renderRemote = function() {
 		this.lastRequestNumber++;
