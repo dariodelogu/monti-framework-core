@@ -7,12 +7,12 @@ class ModelsObserver {
     public function retrieved($model): void {}
 
     /**
-     * Sets "creation_user" to the logged user, 0 if nobody.
+     * Sets "creation_user" to the logged user, 0 if nobody or if there is no "Auth" class.
      * @param      \App\System\MVC\Model  $model  Model
      */
     public function creating($model): void {
         if(\DB::connection($model->getConnection()->getName())->getSchemaBuilder()->hasColumn($model->getTable(), 'creation_user')) {
-            $model->creation_user = \Auth::id() ?? 0;
+            $model->creation_user = class_exists("Auth") ? (\Auth::id() ?? 0) : 0;
         }
     }
 
