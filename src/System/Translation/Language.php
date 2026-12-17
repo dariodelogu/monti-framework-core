@@ -150,8 +150,8 @@
 			if(PHP_SAPI === "cli" || headers_sent()) {
 				return;
 			}
-			// Set a cookie for the language with a 1-year expiration
-			setcookie("active_language", $language, time() + (60 * 60 * 24 * 365), "/");
+			$cookie_days = (int)config("app.languages.cookie_days", 365);
+			setcookie("active_language", $language, time() + (60 * 60 * 24 * $cookie_days), "/");
 		}
 
 		/**
