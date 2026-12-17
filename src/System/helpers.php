@@ -359,18 +359,6 @@
 	}
 
 	/**
-	 * Escapes a PHP value to print it as a JavaScript value inside a script tag.
-	 * Strings get their quotes, null, booleans, numbers and arrays keep their type.
-	 * The characters that could close the tag or the string (< > & ' ") are written as unicode escapes.
-	 *
-	 * @param      mixed   $value  The value to print
-	 * @return     string  JavaScript literal, to print without further escaping
-	 */
-	function escape_js_value(mixed $value): string {
-		return json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR);
-	}
-
-	/**
 	 * Sorts array by key value
 	 * kv = key value
 	 *
