@@ -1,0 +1,113 @@
+# Changelog
+
+All the notable changes of the module are listed here, one section for each version tag.
+The format follows [Keep a Changelog](https://keepachangelog.com), and the versions follow [Semantic Versioning](https://semver.org).
+
+## [Unreleased]
+
+### Added
+
+- Default config of the app (`config/app.php`).
+- `Str::escape_js_value` to print PHP values in scripts.
+- Security policy (`SECURITY.md`).
+
+### Changed
+
+- MontiTable columns are ordered in three states.
+- The docblocks are added and the comments are translated.
+
+### Fixed
+
+- PHP sources are not served from the core assets.
+- The method override is read only from the body of POST requests.
+- String lowercasing, the exception of the module view and `array_to_object` with scalar values.
+- The broken sitemap route is removed.
+
+## [3.0.0] - 2026-12-14
+
+### Added
+
+- MontiTable, with `rows.get`, `rows.getFiltered`, `rows.add` and multiple select filters, and its documentation.
+- Light, dark and system theme element shared by frontend and backend.
+- Shared select2 and jQuery elements.
+- Default message of the 422 error.
+- Core translations, with the translations of the project winning over the ones of the modules.
+
+### Changed
+
+- The languages are declared with their locale, and the theme color moves to `app.theme_color`.
+- Host and origin are taken from `APP_URL`, and malformed Host headers are rejected.
+- The script blocks of a view are printed in the order they are written.
+- The first style added with an id is kept, so child views can replace parent styles.
+- Requires laminas-cache 4.4.1.
+
+## [2.1.1] - 2026-12-10
+
+### Fixed
+
+- The language changes starting from the referring page, the nested slugs are translated and the error page of the site is shown.
+
+## [2.1.0] - 2026-12-10
+
+### Changed
+
+- The session cookie is protected, the session id can be regenerated and the error details are hidden when testing is off.
+
+## [2.0.2] - 2026-12-06
+
+### Fixed
+
+- `minify_css` is safe on strings, `url()`, escapes and comments, and never minifies styles while testing.
+- `rand_letters_string` no longer returns empty ids and includes uppercase letters.
+
+## [2.0.1] - 2026-12-05
+
+### Fixed
+
+- The URL of a route in another language after a language change or without a name.
+
+## [2.0.0] - 2026-12-04
+
+### Added
+
+- URL language prefix, enabled with more than one language.
+- `robots.txt` generated from the core.
+
+### Changed
+
+- Requires PHPMailer 7.4 and keeps TLS verification without custom SMTP options.
+
+## [1.2.0] - 2026-12-03
+
+### Changed
+
+- The setup is idempotent and lets you select what to install.
+- The missing dependencies are declared, SMTP debug is disabled by default and the copy failures are reported.
+
+## [1.1.0] - 2026-11-07
+
+### Added
+
+- Cache support.
+- CLI commands system and module setup for the core, with `afterSetup`.
+- Arguments for the middlewares, with variable arguments in the authorization classes.
+
+### Changed
+
+- `Response::parse` accepts any PSR-7 response.
+- The comments and the docblocks of the cache, authorization and middleware code are shortened.
+
+## [1.0.0] - 2026-10-05
+
+First version.
+
+[Unreleased]: https://github.com/dariodelogu/monti-framework-core/compare/3.0.0...HEAD
+[3.0.0]: https://github.com/dariodelogu/monti-framework-core/compare/2.1.1...3.0.0
+[2.1.1]: https://github.com/dariodelogu/monti-framework-core/compare/2.1.0...2.1.1
+[2.1.0]: https://github.com/dariodelogu/monti-framework-core/compare/2.0.2...2.1.0
+[2.0.2]: https://github.com/dariodelogu/monti-framework-core/compare/2.0.1...2.0.2
+[2.0.1]: https://github.com/dariodelogu/monti-framework-core/compare/2.0.0...2.0.1
+[2.0.0]: https://github.com/dariodelogu/monti-framework-core/compare/1.2.0...2.0.0
+[1.2.0]: https://github.com/dariodelogu/monti-framework-core/compare/1.1.0...1.2.0
+[1.1.0]: https://github.com/dariodelogu/monti-framework-core/compare/1.0.0...1.1.0
+[1.0.0]: https://github.com/dariodelogu/monti-framework-core/releases/tag/1.0.0
