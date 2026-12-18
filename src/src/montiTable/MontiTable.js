@@ -3,6 +3,7 @@
  * With options.fromRemote the rows are read from options.remoteURL (see App\Classes\MontiTable).
  * The elements with data-montitable-table="options.name" are filters: data-montitable-events tells on which events.
  * A remote table sends their values. A local one searches them in the column set by data-montitable-column.
+ * Checkboxes with a shared name ending with "[]" send the list of the checked values.
  */
 var MontiTable = function(table, options) {
 	var _this = this;
@@ -181,7 +182,14 @@ var MontiTable = function(table, options) {
 				if(!key) {
 					return;
 				}
-				if(element.type === "checkbox") {
+				if(element.type === "checkbox" && key.endsWith("[]")) {
+					//a group of checkboxes. Every checked one adds its value
+					values[key] = values[key] || [];
+					if(element.checked) {
+						values[key].push(element.value);
+					}
+				}
+				else if(element.type === "checkbox") {
 					values[key] = element.checked ? "1" : "0";
 				}
 				else if(element.type === "select-multiple") {
@@ -196,7 +204,7 @@ var MontiTable = function(table, options) {
 			return values;
 		},
 		matchesCell: function(cell, value) {
-			//a multiple select has an array of values
+			//a multiple select and a group of checkboxes have an array of values
 			var values = Array.isArray(value) ? value : [value];
 			var expectedValues = values.filter(function(expectedValue) {
 				return expectedValue !== undefined && expectedValue !== "";
