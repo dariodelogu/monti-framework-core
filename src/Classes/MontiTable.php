@@ -308,7 +308,7 @@
 						continue;
 					}
 					if($this->search_type === "strict") {
-						$this->addWholeWordSearch($search_query, $column, $term);
+						$search_query->orWhereWord($column, $term);
 					}
 					else {
 						//case insensitive on every database
@@ -319,34 +319,5 @@
 					$closure($search_query, $term);
 				}
 			});
-		}
-
-		/**
-		 * Adds to the search the rows where the column has the text as a whole word.
-		 * Every database writes regular expressions in its own way.
-		 *
-		 * @param \Illuminate\Database\Eloquent\Builder $search_query The group of the search.
-		 * @param string                                $column       The column to search in.
-		 * @param string                                $term         The searched text.
-		 *
-		 * @return void
-		 */
-		private function addWholeWordSearch(\Illuminate\Database\Eloquent\Builder $search_query, string $column, string $term) {
-			$connection = $search_query->getQuery()->getConnection();
-			$quoted_term = preg_quote($term);
-
-			if($connection->getDriverName() === "pgsql") {
-				//the cast allows the search on columns that are not text
-				$wrapped_column = $connection->getQueryGrammar()->wrap($column);
-				$search_query->orWhereRaw($wrapped_column . "::text ~* ?", ["\\y" . $quoted_term . "\\y"]);
-				return;
-			}
-			if($connection->getDriverName() === "sqlite") {
-				//SQLite has the REGEXP operator but not the function behind it
-				$connection->getPdo()->sqliteCreateFunction("regexp", function($pattern, $value) {
-					return preg_match("#" . $pattern . "#iu", (string)$value);
-				}, 2);
-			}
-			$search_query->orWhere($column, "REGEXP", "\\b" . $quoted_term . "\\b");
 		}
 	}

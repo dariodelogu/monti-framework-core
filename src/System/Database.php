@@ -27,10 +27,50 @@
 				// Setup the Eloquent ORM... (optional; unless you've used setEventDispatcher())
 				$orm->bootEloquent();
 				self::$orm = $orm;
+				self::registerQueryMacros();
 			}
 			return self::$orm;
 		}
 		
+		/**
+		 * Adds to the query builder the methods that Eloquent does not have.
+		 * They work on Eloquent queries too.
+		 *
+		 * whereWord and orWhereWord keep the rows where the column has the text as a
+		 * whole word, case insensitive.
+		 *
+		 * @example
+		 * User::whereWord("name", "mario")->orWhereWord("surname", "mario")->get();
+		 *
+		 * @return     void
+		 */
+		private static function registerQueryMacros() {
+			\Illuminate\Database\Query\Builder::macro("whereWord", function(string $column, string $term, string $boolean = "and") {
+				$connection = $this->getConnection();
+				$quoted_term = preg_quote($term);
+
+				//every database writes regular expressions in its own way
+				if($connection->getDriverName() === "pgsql") {
+					//the cast allows the search on columns that are not text
+					$wrapped_column = $this->getGrammar()->wrap($column);
+					return $this->whereRaw($wrapped_column . "::text ~* ?", [
+						"\\y" . $quoted_term . "\\y"
+					], $boolean);
+				}
+				if($connection->getDriverName() === "sqlite") {
+					//SQLite has the REGEXP operator but not the function behind it
+					$connection->getPdo()->sqliteCreateFunction("regexp", function($pattern, $value) {
+						return preg_match("#" . $pattern . "#iu", (string)$value);
+					}, 2);
+				}
+				return $this->where($column, "REGEXP", "\\b" . $quoted_term . "\\b", $boolean);
+			});
+
+			\Illuminate\Database\Query\Builder::macro("orWhereWord", function(string $column, string $term) {
+				return $this->whereWord($column, $term, "or");
+			});
+		}
+
 		/**
 		 * Determines if a connection is defined in the ORM.
 		 *
