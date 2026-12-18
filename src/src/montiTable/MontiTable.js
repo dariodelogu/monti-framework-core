@@ -1,7 +1,8 @@
 /**
  * Adds search, ordering and pagination to a table.
  * With options.fromRemote the rows are read from options.remoteURL (see App\Classes\MontiTable).
- * The elements with data-montitable-table="options.name" are sent as filters: data-montitable-events tells on which events.
+ * The elements with data-montitable-table="options.name" are filters: data-montitable-events tells on which events.
+ * A remote table sends their values. A local one searches them in the column set by data-montitable-column.
  */
 var MontiTable = function(table, options) {
 	var _this = this;
@@ -39,6 +40,7 @@ var MontiTable = function(table, options) {
 	this.filterTimeout = undefined;
 	this.onRender = function() {};
 	this.onInit = function() {};
+	this.filterRow = () => true;
 
 	this.table = {
 		get: () => table,
@@ -133,9 +135,9 @@ var MontiTable = function(table, options) {
 		},
 		filterRows: function(term) {
 			var searchedTerm = term.trim().toLowerCase();
-			var rows = _this.table.rows.collection;
+			var rows = _this.table.rows.collection.filter(_this.filters.matcher());
 			if(searchedTerm.length === 0) {
-				return rows.slice();
+				return rows;
 			}
 			return rows.filter(function(row) {
 				return Array.from(row.cells).some(function(cell) {
@@ -192,6 +194,48 @@ var MontiTable = function(table, options) {
 				}
 			});
 			return values;
+		},
+		matchesCell: function(cell, value) {
+			//a multiple select has an array of values
+			var values = Array.isArray(value) ? value : [value];
+			var expectedValues = values.filter(function(expectedValue) {
+				return expectedValue !== undefined && expectedValue !== "";
+			});
+			if(expectedValues.length === 0) {
+				return true;
+			}
+
+			//data-montitable-value replaces the text, for cells with badges or icons
+			var cellValue = cell.textContent;
+			var valueElement = cell.querySelector("[data-montitable-value]");
+			if(valueElement) {
+				cellValue = valueElement.getAttribute("data-montitable-value");
+			}
+			cellValue = cellValue.toLowerCase();
+
+			return expectedValues.some(function(expectedValue) {
+				return cellValue.includes(expectedValue.trim().toLowerCase());
+			});
+		},
+		//the function that filters the rows of a local table
+		matcher: function() {
+			var filters = this;
+			var values = this.collect();
+			var columnFilters = this.getElements().filter(function(element) {
+				if(element.type === "checkbox" && !element.checked) {
+					return false;
+				}
+				return element.hasAttribute("data-montitable-column");
+			});
+
+			return function(row) {
+				var matchesColumns = columnFilters.every(function(element) {
+					var columnIndex = element.getAttribute("data-montitable-column");
+					var name = element.getAttribute("name");
+					return filters.matchesCell(row.cells[columnIndex], values[name]);
+				});
+				return matchesColumns && _this.filterRow(row, values);
+			};
 		},
 		init: function() {
 			var filters = this;
