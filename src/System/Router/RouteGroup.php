@@ -237,26 +237,24 @@
 		}
 
         /**
-         * Parse the routes in the group, applying parent middlewares and namespaces.
+         * Parse the routes in the group, applying the middlewares and the namespaces of the group and of its parents.
+         * The namespace of a route wins over the one of its group, which wins over the one of the parents.
          *
          * @param array|null $routes The routes to parse. Defaults to the group's routes.
          */
         public function parseRoutes(null|array $routes = null) {
             $routes = $routes ?? $this->routes;
-            if($parent = $this->parent) {
-                if($parent->namespace !== null) {
-                    $this->namespace($parent->namespace);
-                }
-            }
             foreach($routes as $route) {
                 $route->mergeGroupMiddlewares($this);
-                if($this->namespace !== null) {
+                //inner groups are parsed first: a namespace already set is the nearest one
+                if($route->getNamespace() === null && $this->namespace !== null) {
                     $route->namespace($this->namespace);
                 }
             }
 
-            if($parent) {
-                $parent->parseRoutes($this->routes);
+            //the same routes go up to every parent, not only the ones of this group
+            if($this->parent) {
+                $this->parent->parseRoutes($routes);
             }
         }
 

@@ -52,6 +52,8 @@
 			$this->SMTPSecure = $options["SMTPSecure"];
 			$this->Port = $options["port"];
 			$this->IsHTML();
+			//the default of PHPMailer is iso-8859-1
+			$this->CharSet = self::CHARSET_UTF8;
 			if($options["isSMTP"]) {
 				$this->IsSMTP();
 			}

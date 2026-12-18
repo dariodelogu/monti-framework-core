@@ -9,8 +9,7 @@
 
         /**
          * @param      mixed  $value  Value to check
-         * @return     bool
-         * @throws     \Exception  If a date cannot be parsed
+         * @return     bool  False also when a date cannot be parsed
          */
         #[\Override]
         public function check($value): bool
@@ -26,8 +25,7 @@
                 return $date_1->getTimestamp() > $date_2->getTimestamp();
             }
             catch(\Throwable) {
-                throw new \Exception($this->message);
+                return false;
             }
-            return false;
         }
     }

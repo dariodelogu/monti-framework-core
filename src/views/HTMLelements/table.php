@@ -78,5 +78,5 @@
 				<?=$var_name?> = new MontiTable(document.getElementById("<?=$id?>"), <?=json_encode($options)?>);
 			});
 		</script>
-	<?php $this->stop_script(); ?>
+	<?php $this->stop_script(["parsing_progressive" => PHP_INT_MAX]); ?>
 <?php endif; ?>

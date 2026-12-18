@@ -7,6 +7,9 @@
 		 */
 		private $alternates = [];
 
+		/**
+		 * "lastmod" is a \DateTimeInterface, the current date if empty
+		 */
 		public 	$loc = "",
 				$lastmod = "",
 				$changefreq = "yearly",
@@ -17,10 +20,11 @@
 		 * @return     string
 		 */
 		public function render() {
+			$lastmod = $this->lastmod ?: new \DateTime();
 			$result = '
 				<url>
 					<loc>' . ($this->loc ?? "") . '</loc>
-					<lastmod>' . ($this->lastmod ?? new \DateTime())->format("c") . '</lastmod>
+					<lastmod>' . $lastmod->format("c") . '</lastmod>
 					<changefreq>' . ($this->changefreq ?? "monthly") . '</changefreq>
 					<priority>' . ($this->priority ?? "0.7") . '</priority>
 			';

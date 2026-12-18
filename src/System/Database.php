@@ -120,18 +120,8 @@
 			if(method_exists(self::orm(), $name)) {
 				return self::orm()->$name(...$arguments);
 			}
-			try {
-				$objs = [
-					self::orm(),
-					self::orm()->getConnection(self::orm()->getDatabaseManager()->getDefaultConnection())
-				];
-				foreach($objs as $o) {
-					try {
-						return $o->$name(...$arguments);
-					}
-					catch(\Throwable) {}
-				}
-			}
-			catch(\Throwable) {}
+			//everything else goes to the default connection, errors included
+			$default_connection = self::orm()->getDatabaseManager()->getDefaultConnection();
+			return self::orm()->getConnection($default_connection)->$name(...$arguments);
 		}
 	}
