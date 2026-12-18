@@ -60,14 +60,18 @@
 
         /**
          * Check if a given URI matches any of the CSRF exceptions.
+         * Only the path is compared, without query string and trailing slash.
          *
          * @param string $uri The URI to check.
          * @return bool True if the URI matches an exception, false otherwise.
          */
         public function isException(string $uri): bool {
+            //the same normalization the router applies to the path
+            $path = rtrim(explode("?", $uri, 2)[0], "/");
+            $path = $path === "" ? "/" : $path;
             foreach($this->exceptions as $pattern) {
                 $regex = '#^' . str_replace(['*', '/'], ['.*', '\/'], $pattern) . '$#';
-                if(preg_match($regex, $uri)) {
+                if(preg_match($regex, $path)) {
                     return true;
                 }
             }
