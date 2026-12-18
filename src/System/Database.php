@@ -49,19 +49,6 @@
 		}
 
 		/**
-		 * Determines if table exists
-		 *
-		 * @param      string  $table       The table name
-		 * @param      string  $connection  The database connection to use
-		 *
-		 * @return     bool    True if table exists, False otherwise.
-		 */
-		public static function tableExists($table, $connection = "default") : bool {
-			$sql = self::orm()->connection($connection)->select("SHOW TABLES LIKE '" . $table . "'");
-			return count($sql) > 0;
-		}
-
-		/**
 		 * Starts and wraps the code inside a database transaction.
 		 * NOTE: Requires a compatible storage engine.
 		 * $closure must return true on success: any other return value, or a thrown
@@ -106,7 +93,8 @@
 		 * \App\System\Database::table(...)->...;\
 		 * \App\System\Database::addConnection(array $config, string $connection_name);\
 		 * \App\System\Database::connection(...);
-		 * \App\System\Database::raw(...);
+		 * \App\System\Database::raw(...);\
+		 * \App\System\Database::schema()->hasTable(...);
 		 *
 		 * @param      string  $name       The method name
 		 * @param      array   $arguments  The method arguments
