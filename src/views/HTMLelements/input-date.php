@@ -31,7 +31,8 @@
 	//enable altFormat usage
 	$options["altInput"] = true;
 
-	$options["locale"] = "it";
+	//the calendar follows the language of the page, unless a locale is given
+	$options["locale"] = preg_replace("/[^a-z_-]/i", "", $options["locale"] ?? \App\System\Translation\Language::get());
 
 	if($options["enableTime"]) {
 		if($options["noCalendar"]) {
@@ -52,7 +53,6 @@
 
 <?php $this->start_script(); ?>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
-	<script src="https://npmcdn.com/flatpickr/dist/l10n/it.js"></script>
 	<script opt-group="input-date-group">
 		initDateInput = function (el, options) {
 		    options = options || {};
@@ -64,7 +64,7 @@
 		    options.allowInput = typeof options.allowInput == "boolean" ? options.allowInput : true;
 		    options.time_24hr = typeof options.time_24hr == "boolean" ? options.time_24hr : true;
 		    //options.clearable = typeof options.clearable == "boolean" ? options.clearable : true;
-		    options.locale = options.locale || "it";
+		    options.locale = options.locale || document.documentElement.lang;
 		    if(!flatpickr.l10ns[options.locale]) {
 		        delete options.locale;
 		    }
@@ -92,9 +92,13 @@
 		        return init ? fp : undefined;
 		    }
 		}
-		flatpickr.localize(flatpickr.l10ns.it);
 	</script>
 <?php $this->stop_script(["id" => "input-date-script"]); ?>
+<?php if($options["locale"] !== "en") { ?>
+	<?php $this->start_script(); ?>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/l10n/<?=$options["locale"]?>.min.js"></script>
+	<?php $this->stop_script(["id" => "input-date-locale-" . $options["locale"]]); ?>
+<?php } ?>
 <?php $this->start_script(); ?>
 	<script opt-group="input-date-group">
 		<?php if($init) { ?>

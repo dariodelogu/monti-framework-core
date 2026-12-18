@@ -4,7 +4,7 @@
 	$attributes["type"] = "file";
 	$attributes["id"] = !empty($attributes["id"]) && is_string($attributes["id"]) ? $attributes["id"] : \App\Classes\Str::rand_letters_string();
 	$id = $attributes["id"];
-	$label = !empty($label) && is_string($label) ? $label : __("Carica");
+	$label = !empty($label) && is_string($label) ? $label : __("Upload");
 	$btn_type = !empty($btn_type) && is_string($btn_type) ? $btn_type : "btn-primary";
 	$inline = !empty($inline) && is_bool($inline) ? $inline : true;
 	$init = isset($init) && is_bool($init) ? $init : true;

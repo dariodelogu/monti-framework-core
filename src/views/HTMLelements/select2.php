@@ -70,8 +70,12 @@
 	<script>
 		//call it again for the selects added to the page later, or to give them more options
 		var initSelect2 = function(containerSelector, customOptions) {
-			sjs(containerSelector + " select[data-select2-init]").forEach(function() {
+			$(containerSelector + " select[data-select2-init]").each(function() {
 				var select = this;
+				//already set up by a script of the page: the call without options must not replace its ones
+				if(!customOptions && $(select).hasClass("select2-hidden-accessible")) {
+					return;
+				}
 				var options = {
 					theme: "bootstrap-5",
 					width: "100%",
@@ -107,7 +111,7 @@
 			});
 		};
 
-		sjs.documentReady(function() {
+		$(document).ready(function() {
 			initSelect2("body");
 			$(document).on("select2:open", function() {
 				document.querySelector(".select2-container--open .select2-search__field")?.focus();
