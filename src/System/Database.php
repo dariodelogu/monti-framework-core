@@ -89,6 +89,19 @@
 		}
 
 		/**
+		 * Determines if table exists. Alias of the hasTable method of the schema
+		 * builder, so the prefix of the connection is added to the name.
+		 *
+		 * @param      string  $table       The table name
+		 * @param      string  $connection  The database connection to use
+		 *
+		 * @return     bool    True if table exists, False otherwise.
+		 */
+		public static function tableExists($table, $connection = "default") : bool {
+			return self::orm()->schema($connection)->hasTable($table);
+		}
+
+		/**
 		 * Starts and wraps the code inside a database transaction.
 		 * NOTE: Requires a compatible storage engine.
 		 * $closure must return true on success: any other return value, or a thrown
