@@ -9,19 +9,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 - Default config of the app (`config/app.php`).
 - `Str::escape_js_value` to print PHP values in scripts.
+- `whereWord` and `orWhereWord` in the query builder.
+- Column filters and the `filterRow` function for the local MontiTable.
+- Groups of checkboxes in the MontiTable filters.
 - Security policy (`SECURITY.md`).
 
 ### Changed
 
 - MontiTable columns are ordered in three states.
+- The table search ignores the case and works with MySQL, MariaDB, PostgreSQL and SQLite.
+- `Database::tableExists` uses the schema builder. It adds the prefix of the connection and does not consider the views.
+- The `Auth` class is optional in the models.
+- The select2 element does not need sjs.
 - The docblocks are added and the comments are translated.
+
+### Removed
+
+- The broken `/sitemap` route (`sitemap.generate`).
 
 ### Fixed
 
 - PHP sources are not served from the core assets.
 - The method override is read only from the body of POST requests.
+- Nested route groups apply the middlewares of every parent and keep the nearest namespace.
+- CSRF exceptions are compared with the path only, without query string and trailing slash.
+- The `before` and `after` rules fail on an invalid date instead of throwing.
+- The database no longer swallows the errors of the forwarded calls.
+- Emails are sent in UTF-8.
+- The addresses and the locales of the sitemap are encoded for XML, and an empty `lastmod` uses the current date.
+- HTML element views, and the table script runs before the other scripts.
 - String lowercasing, the exception of the module view and `array_to_object` with scalar values.
-- The broken sitemap route is removed.
 
 ## [3.0.0] - 2026-12-14
 
