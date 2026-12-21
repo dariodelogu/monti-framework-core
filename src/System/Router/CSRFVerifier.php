@@ -70,7 +70,8 @@
             $path = rtrim(explode("?", $uri, 2)[0], "/");
             $path = $path === "" ? "/" : $path;
             foreach($this->exceptions as $pattern) {
-                $regex = '#^' . str_replace(['*', '/'], ['.*', '\/'], $pattern) . '$#';
+                //only "*" is a wildcard, every other character is literal
+                $regex = '#^' . str_replace('\*', '.*', preg_quote($pattern, '#')) . '$#';
                 if(preg_match($regex, $path)) {
                     return true;
                 }

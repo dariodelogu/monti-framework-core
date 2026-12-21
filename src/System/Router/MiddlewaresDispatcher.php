@@ -59,22 +59,55 @@
             $middleware = new $definition["class"](...$definition["parameters"]);
 
             //Builds a handler that calls the next middleware
-            $nextHandler = new class($this, $index + 1) implements RequestHandlerInterface {
+            $nextHandler = new class($this, $index + 1, $request) implements RequestHandlerInterface {
                 private MiddlewaresDispatcher $dispatcher;
                 private int $nextIndex;
+                private ServerRequestInterface $receivedRequest;
 
-                public function __construct(MiddlewaresDispatcher $dispatcher, int $nextIndex)
+                public function __construct(MiddlewaresDispatcher $dispatcher, int $nextIndex, ServerRequestInterface $receivedRequest)
                 {
                     $this->dispatcher = $dispatcher;
                     $this->nextIndex = $nextIndex;
+                    $this->receivedRequest = $receivedRequest;
                 }
 
                 public function handle(ServerRequestInterface $request): ResponseInterface
                 {
-                    return $this->dispatcher->dispatch($this->nextIndex, $request);
+                    return $this->dispatcher->dispatch($this->nextIndex, $this->dispatcher->synchronize($this->receivedRequest, $request));
                 }
             };
 
             return $middleware->process($request, $nextHandler);
+        }
+
+        /**
+         * A middleware can change the request in two ways: passing a new one to the next handler,
+         * or with add() and addFile(), which replace the shared instance. Both changes are kept.
+         *
+         * @param ServerRequestInterface $received_request Request the middleware received.
+         * @param ServerRequestInterface $passed_request Request the middleware passed on.
+         * @return ServerRequestInterface The request of the next step, also the shared instance.
+         */
+        public function synchronize(ServerRequestInterface $received_request, ServerRequestInterface $passed_request): ServerRequestInterface {
+            if(!($passed_request instanceof \App\System\Http\ServerRequest)) {
+                return $passed_request;
+            }
+
+            $shared_request = \App\System\Http\ServerRequest::get();
+            if($passed_request === $received_request) {
+                $passed_request = $shared_request;
+            }
+            else if($shared_request !== $received_request && $shared_request !== $passed_request) {
+                $passed_request = $passed_request
+                    ->withQueryParams(array_merge($passed_request->getQueryParams(), $shared_request->getQueryParams()))
+                    ->withUploadedFiles(array_merge($passed_request->getUploadedFiles(), $shared_request->getUploadedFiles()));
+                $shared_body = $shared_request->getParsedBody();
+                if(is_array($shared_body)) {
+                    $passed_request = $passed_request->withParsedBody(array_merge((array)$passed_request->getParsedBody(), $shared_body));
+                }
+            }
+
+            \App\System\Http\ServerRequest::$instance = $passed_request;
+            return $passed_request;
         }
     }

@@ -203,7 +203,7 @@
 		 * @return $this
 		 */
 		public function appendLink(array $attributes, array $options = []) {
-			$options["id"] = $options["id"] ?? sha1(microtime());
+			$options["id"] = $options["id"] ?? \App\Classes\Str::rand_str();
 			$id = $options["id"];
 			$link = new Tag("link");
 			$link->attributes = $attributes;
@@ -255,7 +255,7 @@
 		 * @return $this
 		 */
 		public function appendStyle(string $content, array $attributes = [], array $options = []) {
-			$id = $options["id"] ?? sha1(microtime());
+			$id = $options["id"] ?? \App\Classes\Str::rand_str();
 			if(isset($this->styles[$id])) {
 				return $this;
 			}
@@ -271,6 +271,7 @@
 
 		/**
 		 * Adds a JS script to the document.
+		 * The first script added with an id wins: child views are compiled before their parents, so they can replace a parent script by reusing its id.
 		 *
 		 * @param array $attributes Associative array of script tag attributes.
 		 * @param array $options    Additional options for the script tag (e.g. id, preload).
@@ -278,7 +279,10 @@
 		 * @return $this
 		 */
 		public function appendScript(array $attributes, array $options = []) {
-			$id = $options["id"] ?? sha1(microtime());
+			$id = $options["id"] ?? \App\Classes\Str::rand_str();
+			if(isset($this->scripts[$id])) {
+				return $this;
+			}
 			$script = new Tag("script");
 			$script->attributes = $attributes;
 			$this->scripts[$id] = [
@@ -293,6 +297,7 @@
 
 		/**
 		 * Adds an inline JS script to the document.
+		 * The first script added with an id wins: child views are compiled before their parents, so they can replace a parent script by reusing its id.
 		 *
 		 * @param string $content    JavaScript code to be added inline.
 		 * @param array  $attributes Associative array of script tag attributes.
@@ -301,7 +306,10 @@
 		 * @return $this
 		 */
 		public function appendInlineScript(string $content, array $attributes = [], array $options = []) {					
-			$id = $options["id"] ?? sha1(microtime());
+			$id = $options["id"] ?? \App\Classes\Str::rand_str();
+			if(isset($this->inline_scripts[$id])) {
+				return $this;
+			}
 			$script = new Tag("script");
 			$script->attributes = $attributes;
 			$script->content = $content;
@@ -322,7 +330,7 @@
 		 * @return void|false
 		 */
 		private function appendPreload(string $as, Tag $element, array $options = []) {
-			$id = $options["id"] ?? sha1(microtime());
+			$id = $options["id"] ?? \App\Classes\Str::rand_str();
 			if($element->get_tag_name() == "style") {
 				$href = $element->attributes["href"] ?? "";
 			}

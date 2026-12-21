@@ -352,6 +352,13 @@
 				}
 
 				public function handle(ServerRequestInterface $request): ResponseInterface {
+					//the typed argument is the request as the middlewares left it
+					foreach($this->params as $index => $param) {
+						if($param instanceof \App\System\Http\ServerRequest && $request instanceof \App\System\Http\ServerRequest) {
+							$this->params[$index] = $request;
+						}
+					}
+
 					if($this->class === null && $this->callable !== null) {
 						$response = ($this->callable)(...array_values($this->params));
 					}

@@ -127,13 +127,7 @@
         public function addFile(string $path, string $name, string $mime_type) {
             $request = clone ServerRequest::get();
             $uploadedFiles = $request->getUploadedFiles();
-            $newFile = new \Laminas\Diactoros\UploadedFile(
-                $path,
-                filesize($path),
-                UPLOAD_ERR_OK,
-                $name,
-                $mime_type
-            );
+            $newFile = new AddedFile($path, $name, $mime_type);
             $uploadedFiles[$name] = $newFile;
             $request = $request->withUploadedFiles($uploadedFiles);
             ServerRequest::$instance = $request;

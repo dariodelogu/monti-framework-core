@@ -123,19 +123,23 @@
 			$transaction->result = false;
 			$transaction->error = null;
 
-			self::orm()->connection($connection)->transaction(function($conn) use ($closure, $transaction) {
-				try {
-					$transaction->result = $closure($transaction) === true;
-				}
-				catch(\Throwable $t) {
-					$transaction->error = $t;
-				}
-				if($transaction->result !== true) {
-					//closure failed (returned something other than true) or threw: roll back what it already did.
-					// Eloquent's transaction() only auto-rollbacks on an uncaught exception, so this has to be explicit.
-					$conn->rollBack();
-				}
-			});
+			//not the closure based transaction() of Eloquent: after an explicit rollback it would commit the outer one
+			$database_connection = self::orm()->connection($connection);
+			$database_connection->beginTransaction();
+			try {
+				$transaction->result = $closure($transaction) === true;
+			}
+			catch(\Throwable $t) {
+				$transaction->error = $t;
+			}
+
+			if($transaction->result) {
+				$database_connection->commit();
+			}
+			else {
+				//the closure returned something other than true, or threw
+				$database_connection->rollBack();
+			}
 			return $transaction;
 		}
 

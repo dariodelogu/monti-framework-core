@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 ### Changed
 
 - MontiTable columns are ordered in three states.
+- The first script added with an id wins, as the styles, so a child view can replace a script of its parent.
 - The table search ignores the case and works with MySQL, MariaDB, PostgreSQL and SQLite.
 - `Database::tableExists` uses the schema builder. It adds the prefix of the connection and does not consider the views.
 - The `Auth` class is optional in the models.
@@ -43,6 +44,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 - The addresses and the locales of the sitemap are encoded for XML, and an empty `lastmod` uses the current date.
 - HTML element views, and the table script runs before the other scripts.
 - String lowercasing, the exception of the module view and `array_to_object` with scalar values.
+- A failed nested `Database::transaction` no longer commits the outer one.
+- URLs of routes with optional segments containing text, nested segments and regex quantifiers.
+- The CSRF exceptions treat only `*` as a wildcard.
+- The changes made to the request by the middlewares reach the typed argument of the handler.
+- `moveTo` moves the files added with `addFile`.
+- Non ASCII characters in the style and script sections.
+- Scripts and links added without an id are no longer lost.
+- `Str::rand_str` uses a secure random source and does not repeat values.
 
 ## [3.0.0] - 2026-12-14
 

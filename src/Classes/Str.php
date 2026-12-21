@@ -66,15 +66,14 @@
 		/**
 		 * Generates a random string of $lengh length
 		 * 
-		 * Max length 40 chars.
-		 * To be used for purposes where safety is not necessary.
+		 * Hexadecimal characters from a secure random source, max length 40 chars.
 		 *
 		 * @param      int     $length
 		 *
 		 * @return     string
 		 */
 		public static function rand_str($length = 40): string {
-			$str = substr(sha1(microtime() . rand(0, 9999)), 0, $length);
+			$str = substr(bin2hex(random_bytes(20)), 0, $length);
 			return $str;
 		}
 

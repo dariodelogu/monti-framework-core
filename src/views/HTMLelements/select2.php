@@ -57,7 +57,15 @@
 	"minify" => true
 ]) ?>
 
-<?= view("HTMLelements/select", get_defined_vars()) ?>
+<?= view("HTMLelements/select", [
+	"attributes" => $attributes,
+	"options" => $options ?? [],
+	"value" => $value ?? null,
+	"id" => $id ?? null,
+	"empty" => $empty ?? null,
+	"empty_value" => $empty_value ?? null,
+	"empty_text" => $empty_text ?? null
+]) ?>
 
 <?php $this->start_script() ?>
 	<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>

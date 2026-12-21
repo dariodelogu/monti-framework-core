@@ -1,6 +1,6 @@
 <?php
 	$attributes = $attributes ?? [];
-	$attributes["id"] = $id ?? $attributes["id"] ?? sha1(microtime());
+	$attributes["id"] = $id ?? $attributes["id"] ?? \App\Classes\Str::rand_str();
 	$attributes["class"] = $attributes["class"] ?? "";
 	$attributes["type"] = $attributes["type"] ?? $type ?? "checkbox";
 	$attributes["value"] = $attributes["value"] ?? $value ?? "";

@@ -249,22 +249,40 @@
 		 */
 		public function toUrl(?string $language = null) {
 			$usedParams = [];
-			$path = $this->getPath();
 			$params = $this->getParams();
-			//Handling optional segments [/{param:regex}]
-			$path = preg_replace_callback('/\[\/\{(\w+)(?::[^}]+)?\}\]/', function($matches) use ($params, &$usedParams) {
-				$key = $matches[1];
-				if(array_key_exists($key, $params)) {
-					$usedParams[] = $key;
-					return '/' . urlencode($params[$key]);
-				}
-				return ''; //If not present, remove the optional segment
-			}, $path);
+			$placeholders = [];
 
-			//Handling required parameters {param:regex}
-			$path = preg_replace_callback('/\{(\w+)(?::[^}]+)?\}/', function($matches) use ($params, &$usedParams) {
-				$key = $matches[1];
-				if(!array_key_exists($key, $params)) {
+			//every placeholder becomes a token: its regex can contain brackets and braces
+			$path = preg_replace_callback('/\{\s*([a-zA-Z_][a-zA-Z0-9_-]*)\s*(?::([^{}]*(?:\{(?:[^{}]*)\}[^{}]*)*))?\}/', function($matches) use (&$placeholders) {
+				$placeholders[] = $matches[1];
+				return "\x00" . (count($placeholders) - 1) . "\x00";
+			}, $this->getPath());
+
+			//optional segments, from the innermost: kept only when all their params are given
+			//every pass removes at least one segment: the brackets limit the passes
+			$max_passes = substr_count($path, "[");
+			for($pass = 0; $pass < $max_passes; $pass++) {
+				$path = preg_replace_callback('/\[([^\[\]]*)\]/', function($matches) use ($params, $placeholders) {
+					preg_match_all('/\x00(\d+)\x00/', $matches[1], $tokens);
+					if(empty($tokens[1])) {
+						return "";
+					}
+					foreach($tokens[1] as $index) {
+						if(!isset($params[$placeholders[$index]])) {
+							return "";
+						}
+					}
+					return $matches[1];
+				}, $path, -1, $replaced_segments);
+				if($replaced_segments === 0) {
+					break;
+				}
+			}
+
+			//the tokens left are required or given
+			$path = preg_replace_callback('/\x00(\d+)\x00/', function($matches) use ($params, $placeholders, &$usedParams) {
+				$key = $placeholders[$matches[1]];
+				if(!isset($params[$key])) {
 					throw new \RuntimeException("Required parameter '" . $key . "' is missing for route " . $this->name . ".");
 				}
 				$usedParams[] = $key;

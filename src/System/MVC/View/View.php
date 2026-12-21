@@ -285,7 +285,8 @@
 			$dom = new \DOMDocument();
 			libxml_use_internal_errors(true);
 			//Prevents free text from being inserted into a <p> tag
-			$dom->loadHTML('<v-parsing>' . $content . '</v-parsing>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+			//without the declaration loadHTML doesn't read UTF-8
+			$dom->loadHTML('<?xml encoding="utf-8"?><v-parsing>' . $content . '</v-parsing>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
 			$options["parsing_progressive"] = self::$parsing_progressive++;
 			foreach($dom->getElementsByTagName("style") as $index => $style) {
 				$attributes = dom_element_attributes($style);
@@ -336,7 +337,8 @@
 			$dom = new \DOMDocument();
 			libxml_use_internal_errors(true);
 			//Prevents free text from being inserted into a <p> tag
-			$dom->loadHTML('<v-parsing>' . $content . '</v-parsing>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+			//without the declaration loadHTML doesn't read UTF-8
+			$dom->loadHTML('<?xml encoding="utf-8"?><v-parsing>' . $content . '</v-parsing>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
 			//a priority given by the view wins, the higher the earlier the block is printed
 			$options["parsing_progressive"] ??= $this->script_progressive ??= round(microtime(true) * 1000);
 			//the code of the tags is read from the source, the DOM parser can alter it
