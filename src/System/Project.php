@@ -92,7 +92,7 @@
 		public static function bootstrap(): void {
 			$env = parse_ini_file(root_path(".env"));
 			//also the quoted "false" turns the testing mode off
-			$env["TESTING"] = (bool)($env["TESTING"] ?? false);
+			$env["TESTING"] = filter_var($env["TESTING"] ?? false, FILTER_VALIDATE_BOOLEAN);
 			if($env["TESTING"]) {
 				ini_set('display_errors', 1);
 				ini_set('display_startup_errors', 1);
