@@ -18,7 +18,9 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<meta name="theme-color" content="<?=config("app.theme_color", "")?>">
 		<?php $document->printMetaTags() ?>
-		<link rel="canonical" href="<?=$document->canonical?>">
+		<?php if($document->canonical !== ""): ?>
+			<link rel="canonical" href="<?=htmlspecialchars($document->canonical)?>">
+		<?php endif; ?>
 		<?php $document->printFaviconLinks() ?>
 		<?php $this->section("head") ?>
 		<?php $document->printStyles() ?>

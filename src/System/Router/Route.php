@@ -286,7 +286,7 @@
 					throw new \RuntimeException("Required parameter '" . $key . "' is missing for route " . $this->name . ".");
 				}
 				$usedParams[] = $key;
-				return urlencode($params[$key]);
+				return rawurlencode($params[$key]);
 			}, $path);
 
 			//Extra parameters to query string

@@ -59,8 +59,11 @@
 		 * @return string				The translated string.
 		 */
 		public static function translate(string $string, array $placeholders = []) {
-			$keys = array_map(fn($key) => ":" . $key, array_keys($placeholders));
+			$replacements = [];
+			foreach($placeholders as $key => $value) {
+				$replacements[":" . $key] = (string)$value;
+			}
 			$translation = self::$translations[$string] ?? $string;
-			return str_replace($keys, $placeholders, $translation);
+			return strtr($translation, $replacements);
 		}
 	}

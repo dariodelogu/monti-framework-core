@@ -254,11 +254,11 @@
 				}
 			}
 			foreach($callable_params as $index => $param) {
-				if($param->getType()) {
-					if($param->getType()->getName() == \App\System\Http\ServerRequest::class) {
-						array_splice($request_params, $index, 0, [\App\System\Http\ServerRequest::get()]);
-						break;
-					}
+				//union and intersection types have no single name
+				$type = $param->getType();
+				if($type instanceof \ReflectionNamedType && $type->getName() === \App\System\Http\ServerRequest::class) {
+					array_splice($request_params, $index, 0, [\App\System\Http\ServerRequest::get()]);
+					break;
 				}
 			}
 			return [
@@ -282,7 +282,8 @@
 			$result = [
 				"status" => 200,
 				"route" => $info[1] ?? null,
-				"params" => $info[2] ?? []
+				//the handlers receive the values decoded
+				"params" => array_map("rawurldecode", $info[2] ?? [])
 			];
 			if($info[0] == Dispatcher::NOT_FOUND) {
 				$result["status"] = 404;

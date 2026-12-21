@@ -30,6 +30,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 ### Fixed
 
+- Route handlers receive the parameters decoded, and the language change doesn't encode them twice.
+- A union type in a route handler doesn't fail.
+- A placeholder of `__()` doesn't alter a longer one.
+- `Language::set` sets the locale declared for the language.
+- `TESTING="false"` turns the testing mode off.
+- External scripts with `opt-group` are all printed.
+- Styles and links of the views are printed from the parent to the child.
+- The `preload` option prints the preload tags.
+- Unknown view namespaces and modules raise "view not found".
+- No empty canonical tag.
+- MontiTable keeps an empty list of rows, and accepts quotes in the translations.
 - All the connections of `config/connections.php` are loaded, not only `default`.
 - More script tags in the same script section are not duplicated.
 - MontiTable counts the rows on the connection of the model.

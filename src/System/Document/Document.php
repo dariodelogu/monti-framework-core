@@ -331,7 +331,7 @@
 		 */
 		private function appendPreload(string $as, Tag $element, array $options = []) {
 			$id = $options["id"] ?? \App\Classes\Str::rand_str();
-			if($element->get_tag_name() == "style") {
+			if($element->get_tag_name() == "link") {
 				$href = $element->attributes["href"] ?? "";
 			}
 			else if($element->get_tag_name() == "script") {
@@ -340,16 +340,15 @@
 			else {
 				return false;
 			}
+			$source = $element;
 			$element = new Tag("link");
 			$element->attributes["href"] = $href;
 			$element->attributes["rel"] = "preload";
 			$element->attributes["as"] = $as;
-			$element->attributes["crossorigin"] = "";
-			if(!empty($options["preload-crossorigin"])) {
-				$element->attributes["crossorigin"] = $options["preload-crossorigin"];
-			}
-			else {
-				
+			//it must match the one of the resource, or the browser downloads it twice
+			$crossorigin = $options["preload-crossorigin"] ?? $source->attributes["crossorigin"] ?? null;
+			if($crossorigin !== null) {
+				$element->attributes["crossorigin"] = $crossorigin;
 			}
 			$this->preload[$id] = $element;
 		}
@@ -365,7 +364,8 @@
 			$result = "";
 			$groups = [];
 			foreach($elements as $element) {
-				if(isset($element["options"]["group"])) {
+				//an external script can't be concatenated
+				if(isset($element["options"]["group"]) && !isset($element["element"]->attributes["src"])) {
 					$group = $element["options"]["group"];
 					if(!isset($groups[$group])) {
 						$groups[$group] = [$element];
@@ -431,7 +431,10 @@
 				}
 				$unique_links[$link["id"]] = $link;
 			}
-			foreach($unique_links as $link) {
+			foreach($this->preload as $preload) {
+				$links .= $preload->render();
+			}
+			foreach($this->sort_links($unique_links) as $link) {
 				$links .= $link["element"]->render();
 			}
 			$styles = $this->groupStylesScripts($this->sort_styles_scripts($this->styles));
@@ -468,6 +471,32 @@
 				return $x_ts < $y_ts ? 1 : -1;
 			});
 			return $sort;
+		}
+
+		/**
+		 * The links added by code come first, then the ones of the views, from the parent to the last child.
+		 *
+		 * @param array $links Links with unique ids.
+		 *
+		 * @return array
+		 */
+		private function sort_links(array $links): array {
+			$links_added_by_code = [];
+			$links_added_by_views = [];
+
+			foreach($links as $link) {
+				$is_added_by_view = isset($link["options"]["parsing_progressive"]);
+				if($is_added_by_view) {
+					$links_added_by_views[] = $link;
+				}
+				else {
+					$links_added_by_code[] = $link;
+				}
+			}
+
+			$sorted_links_of_views = $this->sort_styles_scripts($links_added_by_views);
+
+			return array_merge($links_added_by_code, $sorted_links_of_views);
 		}
 
 		/**

@@ -91,7 +91,9 @@
 		 */
 		public static function bootstrap(): void {
 			$env = parse_ini_file(root_path(".env"));
-			if($env["TESTING"] == true) {
+			//also the quoted "false" turns the testing mode off
+			$env["TESTING"] = (bool)($env["TESTING"] ?? false);
+			if($env["TESTING"]) {
 				ini_set('display_errors', 1);
 				ini_set('display_startup_errors', 1);
 				error_reporting(E_ALL);
@@ -144,7 +146,7 @@
 			if(PHP_SAPI === 'cli') {
 				$whoops->pushHandler(new \Whoops\Handler\PlainTextHandler);
 			}
-			else if($env["TESTING"] == true) {
+			else if($env["TESTING"]) {
 				$whoops->pushHandler(new \Whoops\Handler\PrettyPageHandler);
 			}
 			else {

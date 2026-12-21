@@ -57,6 +57,11 @@
 		private ?float $script_progressive = null;
 
 		/**
+		 * @var        int|null  Order of the styles and links, shared by the style blocks of the view
+		 */
+		private ?int $style_progressive = null;
+
+		/**
 		 * List of available source paths for views.
 		 * @var array
 		 */
@@ -170,8 +175,9 @@
 				throw new \Exception("Missing namespace for module view $filename");
 			}
 			$paths = array_map(fn($path) => $path . "/" . $namespace, [root_path("src/views")]);
-			$paths[] = self::$available_modules_source_paths[$namespace];
-			//dd($paths);
+			if(isset(self::$available_modules_source_paths[$namespace])) {
+				$paths[] = self::$available_modules_source_paths[$namespace];
+			}
 			foreach($paths as $path) {
 				$path .= "/" . $filename;
 				if(self::exists($path)) {
@@ -201,9 +207,11 @@
 				$namespace = $exp[0];
 				$filename = $exp[1];
 			}
-			if($namespace !== null && isset(self::$available_source_paths["namespace"][$namespace])) {
-				$path = self::$available_source_paths["namespace"][$namespace] . "/" . $filename;
-				if(self::exists($path)) {
+			//an unknown namespace must not find a view without namespace
+			if($namespace !== null) {
+				$source_path = self::$available_source_paths["namespace"][$namespace] ?? null;
+				$path = $source_path . "/" . $filename;
+				if($source_path !== null && self::exists($path)) {
 					return new static($path, $args);
 				}
 				self::notFound($namespace . "::" . $filename);
@@ -287,7 +295,7 @@
 			//Prevents free text from being inserted into a <p> tag
 			//without the declaration loadHTML doesn't read UTF-8
 			$dom->loadHTML('<?xml encoding="utf-8"?><v-parsing>' . $content . '</v-parsing>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
-			$options["parsing_progressive"] = self::$parsing_progressive++;
+			$options["parsing_progressive"] = $this->style_progressive ??= self::$parsing_progressive++;
 			foreach($dom->getElementsByTagName("style") as $index => $style) {
 				$attributes = dom_element_attributes($style);
 				$id = ($options["id"] ?? \App\Classes\Str::rand_letters_string()) . "-" . $index;
@@ -309,8 +317,9 @@
 				\Document::get()->appendStyle($content, $attributes, $tag_options);
 			}
 			foreach($dom->getElementsByTagName("link") as $index => $link) {
-				$options["id"] = ($options["id"] ?? \App\Classes\Str::rand_letters_string()) . "-" . $index;
-				\Document::get()->appendLink(dom_element_attributes($link), $options);
+				$link_options = $options;
+				$link_options["id"] = ($options["id"] ?? \App\Classes\Str::rand_letters_string()) . "-" . $index;
+				\Document::get()->appendLink(dom_element_attributes($link), $link_options);
 			}
 			$this->opened_style = false;
 		}

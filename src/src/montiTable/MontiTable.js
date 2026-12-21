@@ -104,7 +104,7 @@ var MontiTable = function(table, options) {
 	}
 	var search = "";
 	if(options.searching) {
-		search = '<div><input type="search" name="q" placeholder="' + this.translations.topControls.search + '"/></div>';
+		search = '<div><input type="search" name="q"/></div>';
 	}
 
 	this.template = '<div class="st-top-controls">' + lengthMenu + search + '</div>' +
@@ -113,9 +113,9 @@ var MontiTable = function(table, options) {
 			(options.paginationInfo ? '<div class="st-info"></div>' : '') +
 			'<div class="st-pagination">' +
 				'<div class="st-pagination-wrapper">' +
-					'<div class="st-pagination-prev"><a href="#" class="st-pagination-btn" aria-label="' + this.translations.bottomControls.previousPage + '"></a></div>' +
+					'<div class="st-pagination-prev"><a href="#" class="st-pagination-btn"></a></div>' +
 					'<div class="st-pagination-pages"></div>' +
-					'<div class="st-pagination-next"><a href="#" class="st-pagination-btn" aria-label="' + this.translations.bottomControls.nextPage + '"></a></div>' +
+					'<div class="st-pagination-next"><a href="#" class="st-pagination-btn"></a></div>' +
 				'</div>' +
 			'</div>' +
 		'</div>';
@@ -123,6 +123,12 @@ var MontiTable = function(table, options) {
 	this.container = document.createElement("div");
 	this.container.classList.add("st-template");
 	this.container.innerHTML = this.template;
+	//set as attributes, not in the HTML: a translation can contain quotes
+	this.container.querySelector(".st-pagination-prev a").setAttribute("aria-label", this.translations.bottomControls.previousPage);
+	this.container.querySelector(".st-pagination-next a").setAttribute("aria-label", this.translations.bottomControls.nextPage);
+	if(options.searching) {
+		this.container.querySelector("input[type=search]").setAttribute("placeholder", this.translations.topControls.search);
+	}
 	table.parentNode.insertBefore(this.container, table);
 	this.wrapper = this.container.querySelector(".st-wrapper");
 	this.wrapper.appendChild(table);

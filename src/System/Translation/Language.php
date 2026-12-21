@@ -213,8 +213,16 @@
 			}
 
 			// Update environment and locale settings
-			putenv("LC_ALL=" . $new);
-			setlocale(LC_ALL, $new);
+			$locale = self::getLocale($new);
+			putenv("LC_ALL=" . $locale);
+			setlocale(LC_ALL, [
+				$locale . ".UTF-8",
+				$locale . ".utf8",
+				$locale,
+				$new
+			]);
+			//the decimal separator stays the point
+			setlocale(LC_NUMERIC, "C");
 
 			// Reinitialize the translator with the new language
 			Translator::init();

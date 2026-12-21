@@ -14,7 +14,7 @@
 		private array $default_order = [];
 		private array $custom_searches = [];
 		private array $ignore_search_columns = [];
-		private array $parsed_rows = [];
+		private ?array $parsed_rows = null;
 		private ?int $count_value = null;
 		private string $search_type = "substring";
 
@@ -243,7 +243,7 @@
 		 * @return array
 		 */
 		public function getParsedRows() : array {
-			return $this->parsed_rows;
+			return $this->parsed_rows ?? [];
 		}
 
 		/**
@@ -256,7 +256,8 @@
 		 */
 		public function getResponseArray() : array {
 			$data = $this->parsed_rows;
-			if(empty($data)) {
+			//no rows set: an empty list set by the controller stays empty
+			if($data === null) {
 				$data = $this->getRows()->map(function($model) {
 					$attributes = $model->toArray();
 					$row = [];
