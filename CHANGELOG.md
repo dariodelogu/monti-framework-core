@@ -35,6 +35,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 - CSRF exceptions are compared with the path only, without query string and trailing slash.
 - The `before` and `after` rules fail on an invalid date instead of throwing.
 - The database no longer swallows the errors of the forwarded calls.
+- The `result` of `Database::transaction` is `false` when the transaction is rolled back, also if the closure returned a truthy value.
 - Emails are sent in UTF-8.
 - The addresses and the locales of the sitemap are encoded for XML, and an empty `lastmod` uses the current date.
 - HTML element views, and the table script runs before the other scripts.

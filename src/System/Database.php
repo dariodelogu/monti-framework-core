@@ -125,7 +125,7 @@
 
 			self::orm()->connection($connection)->transaction(function($conn) use ($closure, $transaction) {
 				try {
-					$transaction->result = $closure($transaction) ?? false;
+					$transaction->result = $closure($transaction) === true;
 				}
 				catch(\Throwable $t) {
 					$transaction->error = $t;
