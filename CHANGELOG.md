@@ -29,6 +29,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 ### Fixed
 
+- All the connections of `config/connections.php` are loaded, not only `default`.
+- More script tags in the same script section are not duplicated.
+- MontiTable counts the rows on the connection of the model.
 - PHP sources are not served from the core assets.
 - The method override is read only from the body of POST requests.
 - Nested route groups apply the middlewares of every parent and keep the nearest namespace.

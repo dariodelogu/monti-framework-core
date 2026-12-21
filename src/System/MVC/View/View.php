@@ -339,6 +339,8 @@
 			$dom->loadHTML('<v-parsing>' . $content . '</v-parsing>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
 			//a priority given by the view wins, the higher the earlier the block is printed
 			$options["parsing_progressive"] ??= $this->script_progressive ??= round(microtime(true) * 1000);
+			//the code of the tags is read from the source, the DOM parser can alter it
+			$script_contents = $this->extractScriptContents($content);
 			foreach($dom->getElementsByTagName("script") as $index => $script) {
 				$attributes = dom_element_attributes($script);
 				$id = ($options["id"] ?? \App\Classes\Str::rand_letters_string()) . "-" . $index;
@@ -355,17 +357,31 @@
 					\Document::get()->appendScript(dom_element_attributes($script), $tag_options);
 				}
 				else {
-					/*preg_match_all("/<script[\\d\\w=\\\"'\\/. ]?>(.*)<\\/script>/is", $content, $match);*/
-					preg_match_all("/<script.*?>(.*)<\/script>/is", $content, $match);
-					$node_value = "";
-					try {
-						$node_value = $match[1][0];
-					}
-					catch(\Throwable) {}
-					\Document::get()->appendInlineScript($node_value, dom_element_attributes($script), $tag_options);
+					\Document::get()->appendInlineScript($script_contents[$index] ?? "", dom_element_attributes($script), $tag_options);
 				}
 			}
 			$this->opened_script = false;
+		}
+
+		/**
+		 * Code of every script tag, in the order they are written. The commented out tags are skipped.
+		 *
+		 * @param      string  $content  HTML of a script section
+		 *
+		 * @return     array
+		 */
+		private function extractScriptContents(string $content): array {
+			//an HTML comment, or a script tag whose attributes can contain ">"
+			$pattern = '/<!--.*?-->|<script\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*>(.*?)<\/script\s*>/is';
+			preg_match_all($pattern, $content, $matches, PREG_SET_ORDER);
+			$script_contents = [];
+			foreach($matches as $match) {
+				//a comment has no captured code
+				if(isset($match[1])) {
+					$script_contents[] = $match[1];
+				}
+			}
+			return $script_contents;
 		}
 
 		/**

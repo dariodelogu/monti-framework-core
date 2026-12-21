@@ -200,9 +200,9 @@
 				$this->applySearch($query);
 				//counting on a subquery works also with distinct, group by and having
 				try {
-					$statement = \DB::getPdo()->prepare("SELECT COUNT(*) AS total FROM (" . $query->toSql() . ") AS montitable_total");
-					$statement->execute($query->getBindings());
-					$count = (int)$statement->fetchColumn();
+					//on the connection of the model, that may not be the default one
+					$total_row = $query->getConnection()->selectOne("SELECT COUNT(*) AS total FROM (" . $query->toSql() . ") AS montitable_total", $query->getBindings());
+					$count = (int)$total_row->total;
 				}
 				catch(\Throwable $exception) {
 					$count = $query->get()->count();

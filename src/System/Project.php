@@ -180,9 +180,9 @@
 			class_alias(\App\System\Domain::class, "Domain");
 			class_alias(\App\System\Project::class, "Project");
 
-			$conf = config("connections.default", null);
-			if($conf !== null) {
-				\App\System\Database::addConnection($conf, "default");
+			//a connection is opened only when it is used
+			foreach(config("connections", []) as $connection_name => $connection_config) {
+				\App\System\Database::addConnection($connection_config, $connection_name);
 			}
 
 			if(PHP_SAPI !== 'cli') {
