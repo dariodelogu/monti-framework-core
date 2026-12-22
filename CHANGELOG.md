@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-22
+
 ### Added
 
 - Default config of the app (`config/app.php`).
@@ -142,7 +144,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 First version.
 
-[Unreleased]: https://github.com/dariodelogu/monti-framework-core/compare/3.0.0...HEAD
+[Unreleased]: https://github.com/dariodelogu/monti-framework-core/compare/3.1.0...HEAD
+[3.1.0]: https://github.com/dariodelogu/monti-framework-core/compare/3.0.0...3.1.0
 [3.0.0]: https://github.com/dariodelogu/monti-framework-core/compare/2.1.1...3.0.0
 [2.1.1]: https://github.com/dariodelogu/monti-framework-core/compare/2.1.0...2.1.1
 [2.1.0]: https://github.com/dariodelogu/monti-framework-core/compare/2.0.2...2.1.0
