@@ -79,6 +79,10 @@
 		 */
 		public static function init(): void {
 			self::bootstrap();
+			//without it the links in the emails would be built with the Host header chosen by the client
+			if(!\App\System\Domain::isConfigured()) {
+				throw new \RuntimeException("APP_URL is not set in the .env file. Set the address of the site, for example APP_URL=https://www.example.com");
+			}
 			self::run();
 		}
 

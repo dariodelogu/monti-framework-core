@@ -18,6 +18,15 @@
 		}
 
 		/**
+		 * Whether APP_URL holds a valid http or https address.
+		 *
+		 * @return bool
+		 */
+		public static function isConfigured(): bool {
+			return self::getConfiguredUrl() !== null;
+		}
+
+		/**
 		 * Origin of the site: APP_URL, otherwise built from the request.
 		 * Set APP_URL in production: the Host header is chosen by the client.
 		 * Without it, https is forced outside TESTING (TLS may end at the proxy).

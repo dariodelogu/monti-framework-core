@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 ## [Unreleased]
 
+### Changed
+
+- The project does not start if `APP_URL` is not set in the `.env` file, because the links in the emails would be built with the Host header chosen by the client. The CLI commands are not affected.
+
 ## [3.1.0] - 2026-12-22
 
 ### Added
