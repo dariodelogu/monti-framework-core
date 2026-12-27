@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-27
+
 ### Changed
 
 - The project does not start if `APP_URL` is not set in the `.env` file, because the links in the emails would be built with the Host header chosen by the client. The CLI commands are not affected.
@@ -148,7 +150,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 First version.
 
-[Unreleased]: https://github.com/dariodelogu/monti-framework-core/compare/3.1.0...HEAD
+[Unreleased]: https://github.com/dariodelogu/monti-framework-core/compare/3.2.0...HEAD
+[3.2.0]: https://github.com/dariodelogu/monti-framework-core/compare/3.1.0...3.2.0
 [3.1.0]: https://github.com/dariodelogu/monti-framework-core/compare/3.0.0...3.1.0
 [3.0.0]: https://github.com/dariodelogu/monti-framework-core/compare/2.1.1...3.0.0
 [2.1.1]: https://github.com/dariodelogu/monti-framework-core/compare/2.1.0...2.1.1
