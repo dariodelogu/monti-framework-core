@@ -168,10 +168,10 @@
 				}));
 			}
 			$whoops->pushHandler(new \Whoops\Handler\CallbackHandler(function ($exception, $inspector, $run) use ($log) {
-				$log->error($exception->getMessage(), [
+				$log->error(ExceptionLog::message($exception), [
 					'file' => $exception->getFile(),
 					'line' => $exception->getLine(),
-					'trace' => $exception->getTraceAsString(),
+					'trace' => ExceptionLog::trace($exception),
 				]);
 			}));
 			$whoops->register();
