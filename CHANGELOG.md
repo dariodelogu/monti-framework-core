@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 ## [Unreleased]
 
+### Fixed
+
+- `deletion_user` is filled also for the models that inherit `SoftDeletes` from a parent class.
+
 ### Security
 
 - The log does not contain the values of the queries anymore: of a database error it has the codes and the query with its placeholders. The stack trace has no arguments.

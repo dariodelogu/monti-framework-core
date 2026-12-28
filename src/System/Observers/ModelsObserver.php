@@ -31,7 +31,7 @@ class ModelsObserver {
      * @param      \App\System\MVC\Model  $model  Model
      */
     public function deleting($model): void {
-        $uses = class_uses($model);
+        $uses = class_uses_recursive($model);
         if(in_array("Illuminate\Database\Eloquent\SoftDeletes", $uses)) {
             $model->_delete(null, $model->getConnection()->getName());
         }
