@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 ## [Unreleased]
 
+### Added
+
+- `App\Classes\Number`: exact decimals with `brick/math`, to read, parse, sum and format amounts.
+
 ### Fixed
 
 - `deletion_user` is filled also for the models that inherit `SoftDeletes` from a parent class.
