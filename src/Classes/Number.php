@@ -27,7 +27,14 @@
 			return self::of(trim($input));
 		}
 
-		public static function sum(iterable $amounts): BigDecimal {
+		/**
+		 * @param iterable $amounts The amounts, or the rows which contain them
+		 * @param string|null $key Where the amount is in each row: $row[$key] or $row->$key
+		 */
+		public static function sum(iterable $amounts, ?string $key = null): BigDecimal {
+			if($key !== null) {
+				$amounts = collect($amounts)->pluck($key);
+			}
 			$total = BigDecimal::zero();
 			foreach($amounts as $amount) {
 				$total = $total->plus(self::of($amount));

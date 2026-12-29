@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 ### Added
 
-- `App\Classes\Number`: exact decimals with `brick/math`, to read, parse, sum and format amounts.
+- `App\Classes\Number`: exact decimals with `brick/math`, to read, parse, sum and format amounts, also of a column of an array or a collection.
 
 ### Fixed
 
