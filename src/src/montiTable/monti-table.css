@@ -1,5 +1,6 @@
 .st-wrapper {
 	position: relative;
+	overflow-x: auto;
 }
 
 .st-loader {
@@ -67,8 +68,24 @@
 	right: 0px;
 }
 
+/* without room for both, the count keeps its own line and the pagination goes below, on the right */
+.st-bottom-controls {
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5rem 1rem;
+	margin: 1rem 0;
+}
+
+.st-bottom-controls > .st-info {
+	white-space: nowrap;
+}
+
 .st-pagination {
 	margin: 1rem;
+}
+
+.st-bottom-controls > .st-pagination {
+	margin: 0 0 0 auto;
 }
 
 .st-pagination-wrapper {

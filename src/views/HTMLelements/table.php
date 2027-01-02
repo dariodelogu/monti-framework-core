@@ -33,7 +33,8 @@
 	<?php $this->stop_style() ?>
 <?php endif; ?>
 
-<div class="<?=$responsive ? 'table-responsive' : ''?>">
+<?php //a MontiTable scrolls its table only: its controls stay where they are ?>
+<div class="<?=$responsive && !$advanced ? 'table-responsive' : ''?>">
 	<table class="table <?=$striped ? "table-striped" : ""?> table-hover <?=$class?>" id="<?=$id?>">
 		<?php if(!empty($columns)): ?>
 			<thead>
